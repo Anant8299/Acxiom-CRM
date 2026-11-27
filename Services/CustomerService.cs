@@ -53,7 +53,7 @@ public class CustomerService
         {
             CustomerId = c.CustomerId, CustomerCode = c.CustomerCode, CustomerName = c.CustomerName, Email = c.Email,
             Phone = c.Phone, CompanyName = c.CompanyName, City = c.City, Status = c.Status,
-            AssignedToName = c.AssignedUser != null ? c.AssignedUser.FullName : "", CreatedDate = c.CreatedDate
+            AssignedToId = c.AssignedTo, AssignedToName = c.AssignedUser != null ? c.AssignedUser.FullName : "", CreatedDate = c.CreatedDate
         }).ToPagedResultAsync(q.Page, q.PageSize);
     }
 

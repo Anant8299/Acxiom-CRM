@@ -44,6 +44,7 @@ public class PagedResult<T>
         Items = Items.Select(map).ToList(), Page = Page, PageSize = PageSize, TotalCount = TotalCount
     };
 
+    [System.Text.Json.Serialization.JsonIgnore]
     public PagerModel Pager => new(Page, PageSize, TotalCount, TotalPages);
 }
 

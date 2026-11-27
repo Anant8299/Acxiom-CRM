@@ -21,6 +21,7 @@ public class CustomerListItem
     public string? CompanyName { get; set; }
     public string? City { get; set; }
     public CustomerStatus Status { get; set; }
+    public string AssignedToId { get; set; } = "";
     public string AssignedToName { get; set; } = "";
     public DateTime CreatedDate { get; set; }
 }

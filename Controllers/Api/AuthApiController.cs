@@ -7,9 +7,14 @@ using Microsoft.AspNetCore.RateLimiting;
 
 namespace AcxiomCRM.Controllers.Api;
 
-public record LoginRequest(
-    [property: Required(ErrorMessage = "Email is required."), EmailAddress(ErrorMessage = "Enter a valid email address.")] string Email,
-    [property: Required(ErrorMessage = "Password is required.")] string Password);
+public class LoginRequest
+{
+    [Required(ErrorMessage = "Email is required."), EmailAddress(ErrorMessage = "Enter a valid email address.")]
+    public string Email { get; set; } = "";
+
+    [Required(ErrorMessage = "Password is required.")]
+    public string Password { get; set; } = "";
+}
 
 public record LoginResponse(string UserId, string Email, string FullName, string Role);
 
