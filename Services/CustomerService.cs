@@ -12,6 +12,7 @@ public class CustomerService
     public const string Entity = "Customer";
     public const string DuplicateEmail = "A customer with this email already exists.";
     public const string DuplicatePhone = "A customer with this phone already exists.";
+    public const string HasRelatedRecords = "This customer has related opportunities or planned follow-ups and cannot be deleted. Set the status to Inactive instead.";
 
     private readonly ApplicationDbContext _db;
     private readonly ScopeService _scope;
@@ -141,6 +142,10 @@ public class CustomerService
         var r = await GetAsync(id);
         if (!r.Succeeded) return r;
         var c = r.Value!;
+        // Deleting would orphan opportunities (they require a customer) and planned follow-ups.
+        if (await _db.Opportunities.AnyAsync(o => o.CustomerId == id) ||
+            await _db.FollowUps.AnyAsync(f => f.CustomerId == id && f.Status == FollowUpStatus.Planned))
+            return ServiceResult<Customer>.Conflict(string.Empty, HasRelatedRecords);
         var old = CustomerDto.From(c);
         c.IsDeleted = true;
         c.ModifiedDate = DateTime.Now;

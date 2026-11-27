@@ -183,6 +183,19 @@ public class OpportunityService
         return ServiceResult<Opportunity>.Ok(o);
     }
 
+    /// <summary>
+    /// Business-rule check without saving, so a form with field errors can still show the
+    /// amount / probability / close-date / customer messages in the same round.
+    /// </summary>
+    public async Task<Dictionary<string, string>> ValidateFormAsync(OpportunityFormViewModel vm)
+    {
+        Normalize(vm);
+        var errors = await ValidateAsync(vm);
+        if (await _scope.ResolveAssigneeAsync(vm.AssignedTo) == null)
+            errors[nameof(vm.AssignedTo)] = "You cannot assign records to this user.";
+        return errors;
+    }
+
     /// <summary>Won/Lost stages force the probability before validation.</summary>
     private static void Normalize(OpportunityFormViewModel vm)
     {

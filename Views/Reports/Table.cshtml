@@ -82,7 +82,7 @@
                     @for (var i = 0; i < r.Cells.Count; i++)
                     {
                         <td class="@(Model.Columns[i].AlignRight ? "text-end" : "")">
-                            @if (i == 0 && r.Url != null) { <a href="@r.Url">@r.Cells[i]</a> } else { @r.Cells[i] }
+                            @if (i == 0 && r.Url != null) { <a href="@r.Url">@r.Cells[i]</a> } else if (r.CellUrls.TryGetValue(i, out var cellUrl)) { <a href="@cellUrl">@r.Cells[i]</a> } else { @r.Cells[i] }
                         </td>
                     }
                 </tr>

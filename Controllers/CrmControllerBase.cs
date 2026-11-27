@@ -22,6 +22,16 @@ public abstract class CrmControllerBase : Controller
         return null;
     }
 
+    /// <summary>Add business-rule errors for fields that do not already have a field-validation error.</summary>
+    protected void MergeErrors(Dictionary<string, string> errors)
+    {
+        foreach (var e in errors)
+        {
+            if (ModelState.TryGetValue(e.Key, out var entry) && entry.Errors.Count > 0) continue;
+            ModelState.AddModelError(e.Key, e.Value);
+        }
+    }
+
     protected void Success(string message) => TempData["Success"] = message;
     protected void Error(string message) => TempData["Error"] = message;
 }

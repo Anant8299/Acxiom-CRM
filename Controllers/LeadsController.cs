@@ -110,6 +110,11 @@ public class LeadsController : CrmControllerBase
     public async Task<IActionResult> Delete(int id)
     {
         var r = await _leads.DeleteAsync(id);
+        if (r.ErrorType == ServiceErrorType.Conflict)
+        {
+            Error(r.FirstError);
+            return RedirectToAction(nameof(Details), new { id });
+        }
         if (!r.Succeeded) return HandleFailure(r) ?? RedirectToAction(nameof(Index));
         Success($"Lead {r.Value!.LeadName} deleted.");
         return RedirectToAction(nameof(Index));
@@ -157,6 +162,7 @@ public class LeadsController : CrmControllerBase
             var fail = HandleFailure(r);
             if (fail != null) return fail;
         }
+        else MergeErrors(await _leads.ValidateConvertAsync(vm));
         var lead = await _leads.GetAsync(id);
         if (!lead.Succeeded) return HandleFailure(lead) ?? NotFound();
         vm.LeadCode = lead.Value!.LeadCode;

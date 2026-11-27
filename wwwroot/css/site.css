@@ -210,3 +210,5 @@ pre.json { background: #f9fafb; border: 1px solid var(--crm-border); padding: .7
 /* Auth pages */
 .auth-wrap .card { border-radius: 1.25rem; }
 .table > tbody td:first-child { white-space: nowrap; }
+.notif-btn { width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+.notif-btn .badge { font-size: .65rem; }

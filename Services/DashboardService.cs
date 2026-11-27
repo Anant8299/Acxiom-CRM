@@ -42,6 +42,14 @@ public class DashboardService
         }
     }
 
+    /// <summary>Overdue follow-ups visible to the current user (header bell).</summary>
+    public async Task<int> GetOverdueCountAsync()
+    {
+        var today = DateHelper.Today;
+        var q = await _scope.ApplyAsync(_db.FollowUps.AsNoTracking());
+        return await q.CountAsync(f => f.Status == FollowUpStatus.Planned && f.FollowUpDate < today);
+    }
+
     public async Task<DashboardViewModel> GetAsync(DashboardFilter filter)
     {
         var (from, to, label) = ResolveRange(filter);
@@ -73,6 +81,8 @@ public class DashboardService
             new() { Label = "Won Opportunities", Value = closedInRange.Count(o => o.Stage == OpportunityStage.Won).ToString(), Icon = "bi-trophy", Color = "success", Url = "/Opportunities?status=Won" },
             new() { Label = "Lost Opportunities", Value = closedInRange.Count(o => o.Stage == OpportunityStage.Lost).ToString(), Icon = "bi-x-octagon", Color = "danger", Url = "/Opportunities?status=Lost" },
             new() { Label = "Total Pipeline Value", Value = open.Sum(o => o.Amount).ToString("C0", Inr), Icon = "bi-currency-rupee", Color = "success", Url = "/Opportunities/Pipeline" },
+            new() { Label = "Pending Follow-Ups", Value = (await followUps.CountAsync(f => f.Status == FollowUpStatus.Planned)).ToString(), Icon = "bi-calendar-check", Color = "info", Url = "/FollowUps?tab=pending" },
+            new() { Label = "Overdue Follow-Ups", Value = (await followUps.CountAsync(f => f.Status == FollowUpStatus.Planned && f.FollowUpDate < DateHelper.Today)).ToString(), Icon = "bi-alarm", Color = "danger", Url = "/FollowUps?tab=overdue" },
         };
 
         // Charts

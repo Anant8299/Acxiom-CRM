@@ -94,6 +94,11 @@ public class CustomersController : CrmControllerBase
     public async Task<IActionResult> Delete(int id)
     {
         var r = await _customers.DeleteAsync(id);
+        if (r.ErrorType == ServiceErrorType.Conflict)
+        {
+            Error(r.FirstError);
+            return RedirectToAction(nameof(Details), new { id });
+        }
         if (!r.Succeeded) return HandleFailure(r) ?? RedirectToAction(nameof(Index));
         Success($"Customer {r.Value!.CustomerName} deleted.");
         return RedirectToAction(nameof(Index));

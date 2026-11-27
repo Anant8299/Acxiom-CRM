@@ -18,6 +18,8 @@ public class ReportRow
     /// <summary>Sort keys aligned with columns (compared in memory through a whitelisted column key).</summary>
     public List<IComparable?> SortKeys { get; set; } = new();
     public string? Url { get; set; }
+    /// <summary>Optional links for individual cells (column index → URL).</summary>
+    public Dictionary<int, string> CellUrls { get; set; } = new();
     public string? RowClass { get; set; }
 }
 

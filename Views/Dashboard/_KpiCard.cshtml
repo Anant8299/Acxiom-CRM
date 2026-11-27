@@ -1,0 +1,12 @@
+@model KpiCard
+<a href="@Model.Url" class="kpi-link">
+    <div class="card kpi-card h-100">
+        <div class="card-body">
+            <span class="kpi-icon tone-@Model.Color" aria-hidden="true"><i class="bi @Model.Icon"></i></span>
+            <div class="min-w-0">
+                <div class="kpi-value text-truncate">@Model.Value</div>
+                <div class="kpi-label">@Model.Label</div>
+            </div>
+        </div>
+    </div>
+</a>

@@ -1,5 +1,6 @@
 ﻿@using System.Security.Claims
 @inject Microsoft.AspNetCore.Identity.UserManager<ApplicationUser> UserManager
+@inject AcxiomCRM.Services.DashboardService Dashboard
 @{
     var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
     var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
@@ -9,6 +10,7 @@
     var initials = string.Concat(fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => char.ToUpperInvariant(p[0])));
     var roleLabel = role == Roles.SalesExecutive ? "Sales Executive" : role;
     var isPipeline = controller == "Opportunities" && action == "Pipeline";
+    var overdueCount = await Dashboard.GetOverdueCountAsync();
     string Active(string c) => string.Equals(controller, c, StringComparison.OrdinalIgnoreCase) ? "active" : "";
 
     // Breadcrumb: section (controller) › page title
@@ -115,6 +117,15 @@
                     </ol>
                 </nav>
             </div>
+            <div class="d-flex align-items-center gap-2">
+            <a href="/FollowUps?tab=overdue" class="btn btn-light rounded-circle position-relative notif-btn"
+               title="@(overdueCount == 1 ? "1 overdue follow-up" : $"{overdueCount} overdue follow-ups")" aria-label="Notifications: @overdueCount overdue follow-ups">
+                <i class="bi bi-bell"></i>
+                @if (overdueCount > 0)
+                {
+                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">@(overdueCount > 99 ? "99+" : overdueCount.ToString())</span>
+                }
+            </a>
             <div class="dropdown">
                 <button class="btn user-menu-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                     <span class="avatar avatar-sm">@initials</span>
@@ -132,6 +143,7 @@
                         </form>
                     </li>
                 </ul>
+            </div>
             </div>
         </header>
 

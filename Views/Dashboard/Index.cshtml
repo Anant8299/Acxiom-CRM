@@ -29,24 +29,22 @@
     </div>
 </div>
 
-<div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-3 mb-4">
-    @foreach (var k in Model.Kpis.Concat(Model.ExtraKpis))
+<div class="row row-cols-1 row-cols-sm-2 row-cols-xl-5 g-3 mb-4">
+    @foreach (var k in Model.Kpis)
     {
-        <div class="col">
-            <a href="@k.Url" class="kpi-link">
-                <div class="card kpi-card h-100">
-                    <div class="card-body">
-                        <span class="kpi-icon tone-@k.Color" aria-hidden="true"><i class="bi @k.Icon"></i></span>
-                        <div class="min-w-0">
-                            <div class="kpi-value text-truncate">@k.Value</div>
-                            <div class="kpi-label">@k.Label</div>
-                        </div>
-                    </div>
-                </div>
-            </a>
-        </div>
+        <div class="col"><partial name="_KpiCard" model="k" /></div>
     }
 </div>
+@if (Model.ExtraKpis.Any())
+{
+    <h2 class="h6 text-muted text-uppercase small fw-semibold mb-2">Administration</h2>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-5 g-3 mb-4">
+        @foreach (var k in Model.ExtraKpis)
+        {
+            <div class="col"><partial name="_KpiCard" model="k" /></div>
+        }
+    </div>
+}
 
 <div class="row g-3 mb-4">
     <div class="col-lg-4">

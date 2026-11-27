@@ -68,6 +68,7 @@ public class OpportunitiesController : CrmControllerBase
             var fail = HandleFailure(r);
             if (fail != null) return fail;
         }
+        else MergeErrors(await _opportunities.ValidateFormAsync(vm));
         await FillOptionsAsync(vm);
         return View(vm);
     }
@@ -95,6 +96,7 @@ public class OpportunitiesController : CrmControllerBase
             var fail = HandleFailure(r);
             if (fail != null) return fail;
         }
+        else MergeErrors(await _opportunities.ValidateFormAsync(vm));
         vm.OpportunityId = id;
         await FillOptionsAsync(vm);
         return View(vm);

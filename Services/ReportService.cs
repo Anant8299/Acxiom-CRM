@@ -68,7 +68,7 @@ public class ReportService
     public async Task<ReportTableViewModel> LeadsAsync(ReportFilter f)
     {
         var vm = await BaseAsync("Leads", "Lead Report", f, Enum.GetNames<LeadStatus>());
-        var q = await _scope.ApplyAsync(_db.Leads.AsNoTracking().Include(l => l.AssignedUser));
+        var q = await _scope.ApplyAsync(_db.Leads.AsNoTracking().Include(l => l.AssignedUser).Include(l => l.ConvertedCustomer));
         if (!string.IsNullOrWhiteSpace(f.Search)) { var s = f.Search.Trim().ToLower(); q = q.Where(l => l.LeadName.ToLower().Contains(s) || (l.CompanyName != null && l.CompanyName.ToLower().Contains(s))); }
         if (Enum.TryParse<LeadStatus>(f.Status, out var st)) q = q.Where(l => l.Status == st);
         if (!string.IsNullOrEmpty(f.AssignedTo)) q = q.Where(l => l.AssignedTo == f.AssignedTo);
@@ -76,18 +76,25 @@ public class ReportService
         if (f.To.HasValue) { var e = End(f.To); q = q.Where(l => l.CreatedDate < e); }
         var list = await q.OrderByDescending(l => l.CreatedDate).ToListAsync();
 
-        vm.Columns = new() { new("code", "Code"), new("name", "Name"), new("company", "Company"), new("source", "Source"), new("status", "Status"), new("priority", "Priority"), new("value", "Expected Value", true), new("owner", "Owner"), new("created", "Created") };
+        vm.Columns = new() { new("code", "Code"), new("name", "Name"), new("company", "Company"), new("source", "Source"), new("status", "Status"), new("priority", "Priority"), new("value", "Expected Value", true), new("converted", "Converted To / Date"), new("owner", "Owner"), new("created", "Created") };
+        const int convertedCol = 7;
         var rows = list.Select(l => new ReportRow
         {
             Url = $"/Leads/Details/{l.LeadId}",
-            Cells = new() { l.LeadCode, l.LeadName, l.CompanyName ?? "", l.Source.ToString(), l.Status.ToString(), l.Priority.ToString(), Money(l.ExpectedValue), l.AssignedUser?.FullName ?? "", l.CreatedDate.ToString("dd MMM yyyy") },
-            SortKeys = new() { l.LeadCode, l.LeadName, l.CompanyName ?? "", l.Source.ToString(), l.Status.ToString(), (int)l.Priority, l.ExpectedValue, l.AssignedUser?.FullName ?? "", l.CreatedDate }
+            CellUrls = l.ConvertedCustomerId.HasValue && l.ConvertedCustomer != null
+                ? new Dictionary<int, string> { [convertedCol] = $"/Customers/Details/{l.ConvertedCustomerId}" } : new(),
+            Cells = new() { l.LeadCode, l.LeadName, l.CompanyName ?? "", l.Source.ToString(), l.Status.ToString(), l.Priority.ToString(), Money(l.ExpectedValue), ConvertedText(l), l.AssignedUser?.FullName ?? "", l.CreatedDate.ToString("dd MMM yyyy") },
+            SortKeys = new() { l.LeadCode, l.LeadName, l.CompanyName ?? "", l.Source.ToString(), l.Status.ToString(), (int)l.Priority, l.ExpectedValue, l.ConvertedDate, l.AssignedUser?.FullName ?? "", l.CreatedDate }
         }).ToList();
         vm.Summary = new() { ("Leads", list.Count.ToString()), ("Expected value", Money(list.Sum(l => l.ExpectedValue))) };
         vm.Summary.AddRange(Enum.GetValues<LeadStatus>().Select(s => (s.ToString(), list.Count(l => l.Status == s).ToString())));
         vm.Result = SortAndPage(rows, vm.Columns, f);
         return vm;
     }
+
+    private static string ConvertedText(Lead l) =>
+        l.Status != LeadStatus.Converted ? "–"
+        : $"{l.ConvertedCustomer?.CustomerName ?? "Customer #" + l.ConvertedCustomerId} · {l.ConvertedDate:dd MMM yyyy}";
 
     public async Task<ReportTableViewModel> FollowUpsAsync(ReportFilter f)
     {

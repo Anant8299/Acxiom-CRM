@@ -11,6 +11,7 @@ namespace AcxiomCRM.Services;
 
 public class LeadService
 {
+    public const string HasRelatedRecords = "This lead has related opportunities or planned follow-ups and cannot be deleted. Set the status to Lost or Unqualified instead.";
     public const string Entity = "Lead";
     public const string ClosedMessage = "Lead is closed and cannot be edited.";
     public const string NotQualifiedMessage = "Only qualified leads can be converted.";
@@ -166,6 +167,9 @@ public class LeadService
         var r = await GetAsync(id);
         if (!r.Succeeded) return r;
         var l = r.Value!;
+        if (await _db.Opportunities.AnyAsync(o => o.LeadId == id) ||
+            await _db.FollowUps.AnyAsync(f => f.LeadId == id && f.Status == FollowUpStatus.Planned))
+            return ServiceResult<Lead>.Conflict(string.Empty, HasRelatedRecords);
         var old = LeadDto.From(l);
         l.IsDeleted = true;
         l.ModifiedDate = DateTime.Now;
@@ -197,13 +201,12 @@ public class LeadService
     public async Task FillConvertOptionsAsync(LeadConvertViewModel vm) => vm.Customers = await _customers.GetOptionsAsync();
 
     /// <summary>Convert a qualified lead into a customer (new or existing) and optionally an opportunity, in one transaction.</summary>
-    public async Task<ServiceResult<Customer>> ConvertAsync(int id, LeadConvertViewModel vm)
-    {
-        var r = await GetAsync(id);
-        if (!r.Succeeded) return r.As<Customer>();
-        var lead = r.Value!;
-        if (lead.Status != LeadStatus.Qualified) return ServiceResult<Customer>.Conflict(string.Empty, NotQualifiedMessage);
+    /// <summary>Conversion business rules without saving (used to merge with field errors on the form).</summary>
+    public async Task<Dictionary<string, string>> ValidateConvertAsync(LeadConvertViewModel vm) =>
+        (await ValidateConvertCoreAsync(vm)).Errors;
 
+    private async Task<(Dictionary<string, string> Errors, Customer? Existing)> ValidateConvertCoreAsync(LeadConvertViewModel vm)
+    {
         var errors = new Dictionary<string, string>();
         var createNew = vm.CustomerMode != LeadConvertViewModel.ModeExisting;
         Customer? existing = null;
@@ -248,6 +251,17 @@ public class LeadService
                 errors[nameof(vm.ExpectedCloseDate)] = "Expected Close Date cannot be in the past.";
         }
 
+        return (errors, existing);
+    }
+
+    public async Task<ServiceResult<Customer>> ConvertAsync(int id, LeadConvertViewModel vm)
+    {
+        var r = await GetAsync(id);
+        if (!r.Succeeded) return r.As<Customer>();
+        var lead = r.Value!;
+        if (lead.Status != LeadStatus.Qualified) return ServiceResult<Customer>.Conflict(string.Empty, NotQualifiedMessage);
+
+        var (errors, existing) = await ValidateConvertCoreAsync(vm);
         if (errors.Count > 0) return ServiceResult<Customer>.Invalid(errors);
 
         var oldLead = LeadDto.From(lead);
