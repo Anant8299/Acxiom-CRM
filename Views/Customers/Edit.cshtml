@@ -1,0 +1,16 @@
+@model CustomerFormViewModel
+@{
+    ViewData["Title"] = "Edit Customer";
+}
+<div class="card shadow-sm">
+    <div class="card-header bg-white"><h2 class="h5 mb-0">Edit Customer <span class="text-muted small">@Model.CustomerCode</span></h2></div>
+    <form asp-action="Edit" asp-route-id="@Model.CustomerId" method="post" class="card-body">
+        <input type="hidden" asp-for="CustomerId" />
+        <partial name="_Form" model="Model" />
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Save</button>
+            <a asp-action="Details" asp-route-id="@Model.CustomerId" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using AcxiomCRM.Data;
 using AcxiomCRM.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace AcxiomCRM.Services;
 
@@ -43,6 +44,12 @@ public class AuditService
         });
         await _db.SaveChangesAsync();
     }
+
+    /// <summary>History rows for one record (newest first), shown on details pages to Admin/Manager.</summary>
+    public Task<List<AuditLog>> GetHistoryAsync(string entityName, string recordId) =>
+        _db.AuditLogs.AsNoTracking()
+            .Where(a => a.EntityName == entityName && a.RecordId == recordId)
+            .OrderByDescending(a => a.CreatedDate).Take(50).ToListAsync();
 
     private static string Serialize(object value) =>
         value is string s ? JsonSerializer.Serialize(new { Info = s }, JsonOptions) : JsonSerializer.Serialize(value, value.GetType(), JsonOptions);
