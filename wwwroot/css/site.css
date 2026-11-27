@@ -19,7 +19,7 @@
     --bs-link-hover-color: var(--crm-primary-dark);
     --bs-link-hover-color-rgb: 67, 56, 202;
     --bs-body-font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    --bs-body-bg: var(--crm-bg);
+    --bs-body-bg: #fff; /* component backgrounds (cards, inputs); the page colour is set on body */
     --bs-body-color: #1f2937;
     --bs-border-color: var(--crm-border);
     --bs-secondary-color: var(--crm-muted);
@@ -212,3 +212,33 @@ pre.json { background: #f9fafb; border: 1px solid var(--crm-border); padding: .7
 .table > tbody td:first-child { white-space: nowrap; }
 .notif-btn { width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
 .notif-btn .badge { font-size: .65rem; }
+
+/* ---- Form controls: clearly visible fields ---- */
+.form-control, .form-select {
+    background-color: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: var(--bs-border-radius-lg, .5rem);
+    color: #111827;
+}
+.form-control::placeholder { color: #94a3b8; }
+.form-control:hover, .form-select:hover { border-color: #94a3b8; }
+.form-control:focus, .form-select:focus {
+    background-color: #fff;
+    border-color: var(--crm-primary);
+    box-shadow: 0 0 0 .25rem rgba(var(--crm-primary-rgb), .15);
+}
+.form-control:disabled, .form-select:disabled, .form-control[readonly] { background-color: #f8fafc; }
+.form-control.input-validation-error, .form-select.input-validation-error,
+.form-control.is-invalid, .form-select.is-invalid {
+    border-color: #dc2626 !important;
+}
+.form-control.input-validation-error:focus, .form-select.input-validation-error:focus,
+.form-control.is-invalid:focus, .form-select.is-invalid:focus {
+    box-shadow: 0 0 0 .25rem rgba(220, 38, 38, .15);
+}
+.form-check-input { background-color: #fff; border: 1px solid #cbd5e1; }
+.form-check-input:focus { border-color: var(--crm-primary); box-shadow: 0 0 0 .25rem rgba(var(--crm-primary-rgb), .15); }
+.form-check-input:checked { background-color: var(--crm-primary); border-color: var(--crm-primary); }
+
+/* ---- Cards are always pure white on the #f5f7fb page ---- */
+.card { --bs-card-bg: #fff; background-color: #fff; }
