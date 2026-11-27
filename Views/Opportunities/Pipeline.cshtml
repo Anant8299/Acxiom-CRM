@@ -1,0 +1,64 @@
+@model PipelineViewModel
+@{
+    ViewData["Title"] = "Pipeline";
+    var inr = new System.Globalization.CultureInfo("en-IN");
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h2 class="h4 mb-0">Pipeline</h2>
+    <div class="d-flex gap-2">
+        <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-list-ul me-1"></i>List</a>
+        <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>New Opportunity</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-sm-6 col-lg-3">
+        <div class="card shadow-sm"><div class="card-body">
+            <div class="text-muted small">Total open amount</div>
+            <div class="fs-4 fw-semibold">@Model.TotalOpen.ToString("C0", inr)</div>
+        </div></div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card shadow-sm"><div class="card-body">
+            <div class="text-muted small">Weighted open amount</div>
+            <div class="fs-4 fw-semibold">@Model.WeightedOpen.ToString("C0", inr)</div>
+        </div></div>
+    </div>
+</div>
+
+<div class="row g-3 flex-nowrap overflow-auto pb-2">
+    @foreach (var col in Model.Columns)
+    {
+        <div class="col pipeline-col">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h3 class="h6 mb-0"><partial name="_StatusBadge" model="col.Stage" /></h3>
+                        <span class="badge bg-light text-dark border">@col.Count</span>
+                    </div>
+                    <div class="small text-muted mt-1">Total @col.Total.ToString("C0", inr)</div>
+                    <div class="small text-muted">Weighted @col.WeightedTotal.ToString("C0", inr)</div>
+                </div>
+                <div class="card-body p-2">
+                    @if (!col.Items.Any())
+                    {
+                        <div class="text-muted small text-center py-3">No opportunities.</div>
+                    }
+                    @foreach (var o in col.Items)
+                    {
+                        <div class="card mb-2">
+                            <div class="card-body p-2">
+                                <a asp-action="Details" asp-route-id="@o.OpportunityId" class="fw-semibold text-decoration-none">@o.OpportunityName</a>
+                                <div class="small text-muted">@o.Customer?.CustomerName</div>
+                                <div class="d-flex justify-content-between small mt-1">
+                                    <span>@o.Amount.ToString("C0", inr)</span>
+                                    <span class="text-muted">@o.ExpectedCloseDate.ToString("dd MMM yyyy")</span>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>

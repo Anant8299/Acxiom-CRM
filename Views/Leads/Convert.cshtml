@@ -1,0 +1,121 @@
+@model LeadConvertViewModel
+@{
+    ViewData["Title"] = "Convert Lead";
+    var isExisting = Model.CustomerMode == LeadConvertViewModel.ModeExisting;
+}
+<div class="card shadow-sm">
+    <div class="card-header bg-white">
+        <h2 class="h5 mb-0">Convert Lead: @Model.LeadName <span class="text-muted small">@Model.LeadCode</span></h2>
+    </div>
+    <form asp-action="Convert" asp-route-id="@Model.LeadId" method="post" class="card-body">
+        <input type="hidden" asp-for="LeadId" />
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+        <fieldset class="mb-4">
+            <legend class="h6">Customer <span class="text-danger">*</span></legend>
+            <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio" asp-for="CustomerMode" value="@LeadConvertViewModel.ModeNew" id="modeNew" />
+                <label class="form-check-label" for="modeNew">Create new customer</label>
+            </div>
+            <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio" asp-for="CustomerMode" value="@LeadConvertViewModel.ModeExisting" id="modeExisting" />
+                <label class="form-check-label" for="modeExisting">Use existing customer</label>
+            </div>
+
+            <div id="newCustomerSection" class="row g-3 mt-1 @(isExisting ? "d-none" : "")">
+                <div class="col-md-6">
+                    <label asp-for="CustomerName" class="form-label">Customer Name <span class="text-danger">*</span></label>
+                    <input asp-for="CustomerName" class="form-control" />
+                    <span asp-validation-for="CustomerName" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="CustomerCompany" class="form-label">Company Name</label>
+                    <input asp-for="CustomerCompany" class="form-control" />
+                    <span asp-validation-for="CustomerCompany" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="CustomerEmail" class="form-label">Email <span class="text-danger">*</span></label>
+                    <input asp-for="CustomerEmail" class="form-control" type="email" data-cond-required="Email is required." />
+                    <span asp-validation-for="CustomerEmail" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="CustomerPhone" class="form-label">Phone <span class="text-danger">*</span></label>
+                    <input asp-for="CustomerPhone" class="form-control" maxlength="10" placeholder="10-digit mobile number" data-cond-required="Phone is required." />
+                    <span asp-validation-for="CustomerPhone" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div id="existingCustomerSection" class="row g-3 mt-1 @(isExisting ? "" : "d-none")">
+                <div class="col-md-6">
+                    <label asp-for="ExistingCustomerId" class="form-label">Existing Customer <span class="text-danger">*</span></label>
+                    <select asp-for="ExistingCustomerId" asp-items="Model.Customers.Select(c => new SelectListItem(c.Name, c.Id))" class="form-select" data-cond-required="Select a customer.">
+                        <option value="">-- Select customer --</option>
+                    </select>
+                    <span asp-validation-for="ExistingCustomerId" class="text-danger small"></span>
+                </div>
+            </div>
+        </fieldset>
+
+        <fieldset class="mb-3">
+            <div class="form-check mb-2">
+                <input class="form-check-input" asp-for="CreateOpportunity" id="createOpportunity" />
+                <label class="form-check-label" for="createOpportunity">Also create opportunity</label>
+            </div>
+            <div id="opportunitySection" class="row g-3 @(Model.CreateOpportunity ? "" : "d-none")">
+                <div class="col-md-6">
+                    <label asp-for="OpportunityName" class="form-label">Opportunity Name <span class="text-danger">*</span></label>
+                    <input asp-for="OpportunityName" class="form-control" data-cond-required="Opportunity Name is required." />
+                    <span asp-validation-for="OpportunityName" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="OpportunityAmount" class="form-label">Amount (INR) <span class="text-danger">*</span></label>
+                    <input asp-for="OpportunityAmount" class="form-control" type="number" min="1" step="1" data-cond-required="Opportunity Amount must be greater than 0." />
+                    <span asp-validation-for="OpportunityAmount" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Probability" class="form-label">Probability (%) <span class="text-danger">*</span></label>
+                    <input asp-for="Probability" class="form-control" type="number" min="0" max="100" step="1" data-cond-required="Probability must be between 0 and 100." />
+                    <span asp-validation-for="Probability" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="ExpectedCloseDate" class="form-label">Expected Close Date <span class="text-danger">*</span></label>
+                    <input asp-for="ExpectedCloseDate" class="form-control" type="date" data-cond-required="Expected Close Date is required." />
+                    <span asp-validation-for="ExpectedCloseDate" class="text-danger small"></span>
+                </div>
+            </div>
+        </fieldset>
+
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-success"><i class="bi bi-arrow-repeat me-1"></i>Convert</button>
+            <a asp-action="Details" asp-route-id="@Model.LeadId" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            // Fields in the active section become required; hidden sections are skipped by jQuery validation.
+            var form = document.querySelector('form[action*="Convert"]');
+            function sync() {
+                var existing = document.getElementById('modeExisting').checked;
+                var opp = document.getElementById('createOpportunity').checked;
+                document.getElementById('newCustomerSection').classList.toggle('d-none', existing);
+                document.getElementById('existingCustomerSection').classList.toggle('d-none', !existing);
+                document.getElementById('opportunitySection').classList.toggle('d-none', !opp);
+                form.querySelectorAll('[data-cond-required]').forEach(function (el) {
+                    var visible = !el.closest('.d-none');
+                    if (visible) el.setAttribute('required', 'required'); else el.removeAttribute('required');
+                    if (window.jQuery && jQuery.fn.rules && jQuery(form).data('validator')) {
+                        if (visible) jQuery(el).rules('add', { required: true, messages: { required: el.getAttribute('data-cond-required') } });
+                        else jQuery(el).rules('remove', 'required');
+                    }
+                });
+            }
+            ['modeNew', 'modeExisting', 'createOpportunity'].forEach(function (id) {
+                document.getElementById(id).addEventListener('change', sync);
+            });
+            if (window.jQuery) jQuery(sync); else sync();
+        })();
+    </script>
+}

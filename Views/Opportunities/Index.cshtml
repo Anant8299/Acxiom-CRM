@@ -1,0 +1,92 @@
+@model OpportunityIndexViewModel
+@{
+    ViewData["Title"] = "Opportunities";
+    var q = Model.Query;
+    var inr = new System.Globalization.CultureInfo("en-IN");
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h2 class="h4 mb-0">Opportunities</h2>
+    <div class="d-flex gap-2">
+        <a asp-action="Pipeline" class="btn btn-outline-primary"><i class="bi bi-kanban me-1"></i>Pipeline</a>
+        <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>New Opportunity</a>
+    </div>
+</div>
+
+<form method="get" class="card shadow-sm mb-3">
+    <div class="card-body row g-2 align-items-end">
+        <div class="col-md-3">
+            <label for="search" class="form-label small">Search</label>
+            <input id="search" name="search" value="@q.Search" class="form-control" placeholder="Opportunity or customer name" />
+        </div>
+        <div class="col-md-2">
+            <label for="stage" class="form-label small">Stage</label>
+            <select id="stage" name="stage" class="form-select" asp-items="Enum.GetNames<OpportunityStage>().Select(n => new SelectListItem(n, n, q.Stage?.ToString() == n))">
+                <option value="">All</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label for="status" class="form-label small">Status</label>
+            <select id="status" name="status" class="form-select" asp-items="Enum.GetNames<OpportunityStatus>().Select(n => new SelectListItem(n, n, q.Status?.ToString() == n))">
+                <option value="">All</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label for="assignedTo" class="form-label small">Assigned To</label>
+            <select id="assignedTo" name="assignedTo" class="form-select" asp-items="Model.Users.Select(u => new SelectListItem(u.Name, u.Id, u.Id == q.AssignedTo))">
+                <option value="">All</option>
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-outline-primary"><i class="bi bi-funnel me-1"></i>Apply</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+        </div>
+    </div>
+</form>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+            <tr>
+                <th><partial name="_SortHeader" model='new SortHeaderModel("name", "Name")' /></th>
+                <th><partial name="_SortHeader" model='new SortHeaderModel("customer", "Customer")' /></th>
+                <th class="text-end"><partial name="_SortHeader" model='new SortHeaderModel("amount", "Amount")' /></th>
+                <th><partial name="_SortHeader" model='new SortHeaderModel("stage", "Stage")' /></th>
+                <th><partial name="_SortHeader" model='new SortHeaderModel("probability", "Probability")' /></th>
+                <th class="text-end">Weighted</th>
+                <th><partial name="_SortHeader" model='new SortHeaderModel("closedate", "Close Date")' /></th>
+                <th>Status</th>
+                <th>Assigned To</th>
+                <th class="text-end">Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            @if (!Model.Result.Items.Any())
+            {
+                <tr><td colspan="10" class="text-center text-muted py-4">No records found.</td></tr>
+            }
+            @foreach (var o in Model.Result.Items)
+            {
+                <tr>
+                    <td><a asp-action="Details" asp-route-id="@o.OpportunityId">@o.OpportunityName</a></td>
+                    <td><a asp-controller="Customers" asp-action="Details" asp-route-id="@o.CustomerId">@o.CustomerName</a></td>
+                    <td class="text-end">@o.Amount.ToString("C0", inr)</td>
+                    <td><partial name="_StatusBadge" model="o.Stage" /></td>
+                    <td>@o.Probability%</td>
+                    <td class="text-end">@o.WeightedAmount.ToString("C0", inr)</td>
+                    <td>@o.ExpectedCloseDate.ToString("dd MMM yyyy")</td>
+                    <td><partial name="_StatusBadge" model="o.Status" /></td>
+                    <td>@o.AssignedToName</td>
+                    <td class="text-end text-nowrap">
+                        <a asp-action="Details" asp-route-id="@o.OpportunityId" class="btn btn-sm btn-outline-secondary" aria-label="View @o.OpportunityName"><i class="bi bi-eye"></i></a>
+                        <a asp-action="Edit" asp-route-id="@o.OpportunityId" class="btn btn-sm btn-outline-primary" aria-label="Edit @o.OpportunityName"><i class="bi bi-pencil"></i></a>
+                        <button type="button" class="btn btn-sm btn-outline-danger" aria-label="Delete @o.OpportunityName"
+                                data-delete-url="@Url.Action("Delete", new { id = o.OpportunityId })" data-delete-name="@o.OpportunityName"><i class="bi bi-trash"></i></button>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+<partial name="_Pagination" model="Model.Result.Pager" />

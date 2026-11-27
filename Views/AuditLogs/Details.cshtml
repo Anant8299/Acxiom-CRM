@@ -1,0 +1,56 @@
+@model AuditLogDetailsViewModel
+@{
+    var a = Model.Log;
+    ViewData["Title"] = "Audit Entry";
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h2 class="h4 mb-0">Audit Entry #@a.AuditLogId <partial name="_StatusBadge" model="a.Result" /></h2>
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Back to list</a>
+</div>
+
+<div class="card shadow-sm mb-3">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">When (UTC)</dt><dd class="col-sm-3">@a.CreatedDate.ToString("dd MMM yyyy HH:mm:ss")</dd>
+            <dt class="col-sm-3">User</dt>
+            <dd class="col-sm-3">
+                @if (!string.IsNullOrEmpty(a.UserId))
+                {
+                    <a asp-controller="Users" asp-action="Details" asp-route-id="@a.UserId">@(a.UserName ?? a.UserId)</a>
+                }
+                else { @(a.UserName ?? "-") }
+            </dd>
+            <dt class="col-sm-3">Action</dt><dd class="col-sm-3">@a.Action</dd>
+            <dt class="col-sm-3">Module</dt><dd class="col-sm-3">@a.EntityName</dd>
+            <dt class="col-sm-3">Record Id</dt>
+            <dd class="col-sm-3">
+                @if (!string.IsNullOrEmpty(a.RecordId))
+                {
+                    <a asp-action="Index" asp-route-entityName="@a.EntityName" asp-route-recordId="@a.RecordId">@a.RecordId</a>
+                }
+                else { <text>-</text> }
+            </dd>
+            <dt class="col-sm-3">Result</dt><dd class="col-sm-3">@a.Result</dd>
+            <dt class="col-sm-3">IP Address</dt><dd class="col-sm-3">@(a.IpAddress ?? "-")</dd>
+        </dl>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white"><h3 class="h6 mb-0">Old Value</h3></div>
+            <div class="card-body">
+                @if (Model.OldPretty != null) { <pre class="json mb-0">@Model.OldPretty</pre> } else { <span class="text-muted">-</span> }
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white"><h3 class="h6 mb-0">New Value</h3></div>
+            <div class="card-body">
+                @if (Model.NewPretty != null) { <pre class="json mb-0">@Model.NewPretty</pre> } else { <span class="text-muted">-</span> }
+            </div>
+        </div>
+    </div>
+</div>

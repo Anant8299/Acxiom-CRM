@@ -1,0 +1,74 @@
+@model OpportunityFormViewModel
+@{
+    var canAssign = !User.IsInRole(Roles.SalesExecutive);
+    var stages = Enum.GetNames<OpportunityStage>().Select(n => new SelectListItem(n, n));
+}
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="OpportunityName" class="form-label">Opportunity Name <span class="text-danger">*</span></label>
+        <input asp-for="OpportunityName" class="form-control" />
+        <span asp-validation-for="OpportunityName" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="CustomerId" class="form-label">Customer <span class="text-danger">*</span></label>
+        <select asp-for="CustomerId" asp-items="Model.Customers.Select(c => new SelectListItem(c.Name, c.Id))" class="form-select">
+            <option value="">-- Select customer --</option>
+        </select>
+        <span asp-validation-for="CustomerId" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="LeadId" class="form-label">Lead</label>
+        <select asp-for="LeadId" asp-items="Model.Leads.Select(l => new SelectListItem(l.Name, l.Id))" class="form-select">
+            <option value="">-- None --</option>
+        </select>
+        <span asp-validation-for="LeadId" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Source" class="form-label">Source</label>
+        <input asp-for="Source" class="form-control" />
+        <span asp-validation-for="Source" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Amount" class="form-label">Amount (₹) <span class="text-danger">*</span></label>
+        <input asp-for="Amount" class="form-control" type="number" min="0" step="0.01" />
+        <span asp-validation-for="Amount" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Stage" class="form-label">Stage <span class="text-danger">*</span></label>
+        <select asp-for="Stage" asp-items="stages" class="form-select"></select>
+        <span asp-validation-for="Stage" class="text-danger small"></span>
+        <div class="form-text">Won sets probability to 100, Lost sets it to 0.</div>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Probability" class="form-label">Probability (%) <span class="text-danger">*</span></label>
+        <input asp-for="Probability" class="form-control" type="number" min="0" max="100" step="1" />
+        <span asp-validation-for="Probability" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="ExpectedCloseDate" class="form-label">Expected Close Date <span class="text-danger">*</span></label>
+        <input asp-for="ExpectedCloseDate" class="form-control" type="date" />
+        <span asp-validation-for="ExpectedCloseDate" class="text-danger small"></span>
+    </div>
+    @if (canAssign)
+    {
+        <div class="col-md-4">
+            <label asp-for="AssignedTo" class="form-label">Assigned To <span class="text-danger">*</span></label>
+            <select asp-for="AssignedTo" asp-items="Model.AssignableUsers.Select(u => new SelectListItem(u.Name, u.Id))" class="form-select"></select>
+            <span asp-validation-for="AssignedTo" class="text-danger small"></span>
+        </div>
+    }
+    @if (Model.Status.HasValue)
+    {
+        <div class="col-md-4">
+            <span class="form-label d-block">Status</span>
+            <partial name="_StatusBadge" model="Model.Status.Value" />
+            <div class="form-text">Derived from the stage.</div>
+        </div>
+    }
+    <div class="col-12">
+        <label asp-for="Notes" class="form-label">Notes</label>
+        <textarea asp-for="Notes" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="Notes" class="text-danger small"></span>
+    </div>
+</div>

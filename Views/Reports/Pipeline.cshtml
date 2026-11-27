@@ -1,0 +1,44 @@
+@model PipelineReportViewModel
+@{
+    ViewData["Title"] = "Pipeline Report";
+    var inr = new System.Globalization.CultureInfo("en-IN");
+}
+<partial name="_ReportNav" />
+<h2 class="h5 mb-3">Pipeline Report</h2>
+<partial name="_DateFilter" model="Model.Filter" />
+
+<div class="row g-3 mb-3">
+    <div class="col-md-6"><div class="card shadow-sm"><div class="card-body"><div class="text-muted small">Total open amount</div><div class="h4 mb-0">@Model.TotalOpenAmount.ToString("C0", inr)</div></div></div></div>
+    <div class="col-md-6"><div class="card shadow-sm"><div class="card-body"><div class="text-muted small">Total weighted amount (Amount × Probability / 100)</div><div class="h4 mb-0">@Model.TotalWeightedAmount.ToString("C0", inr)</div></div></div></div>
+</div>
+
+<div class="card shadow-sm mb-3">
+    <div class="card-header bg-white"><h3 class="h6 mb-0">By Stage</h3></div>
+    <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+            <thead class="table-light"><tr><th>Stage</th><th class="text-end">Count</th><th class="text-end">Amount</th><th class="text-end">Weighted</th></tr></thead>
+            <tbody>
+            @foreach (var r in Model.ByStage)
+            {
+                <tr><td>@r.Stage</td><td class="text-end">@r.Count</td><td class="text-end">@r.Amount.ToString("C0", inr)</td><td class="text-end">@r.WeightedAmount.ToString("C0", inr)</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-white"><h3 class="h6 mb-0">By Owner (open opportunities)</h3></div>
+    <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+            <thead class="table-light"><tr><th>Owner</th><th class="text-end">Open</th><th class="text-end">Open Amount</th><th class="text-end">Weighted</th></tr></thead>
+            <tbody>
+            @if (!Model.ByOwner.Any()) { <tr><td colspan="4" class="text-center text-muted">No records found.</td></tr> }
+            @foreach (var r in Model.ByOwner)
+            {
+                <tr><td>@r.OwnerName</td><td class="text-end">@r.OpenCount</td><td class="text-end">@r.OpenAmount.ToString("C0", inr)</td><td class="text-end">@r.WeightedAmount.ToString("C0", inr)</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

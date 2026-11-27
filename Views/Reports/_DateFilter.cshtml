@@ -1,0 +1,17 @@
+@model ReportFilter
+<form method="get" class="card shadow-sm mb-3">
+    <div class="card-body row g-2 align-items-end">
+        <div class="col-md-3">
+            <label for="from" class="form-label small">Created from</label>
+            <input id="from" type="date" name="from" value="@Model.From?.ToString("yyyy-MM-dd")" class="form-control" />
+        </div>
+        <div class="col-md-3">
+            <label for="to" class="form-label small">to</label>
+            <input id="to" type="date" name="to" value="@Model.To?.ToString("yyyy-MM-dd")" class="form-control" />
+        </div>
+        <div class="col-auto d-flex gap-2">
+            <button type="submit" class="btn btn-outline-primary"><i class="bi bi-funnel me-1"></i>Apply</button>
+            <a href="?" class="btn btn-outline-secondary">Reset</a>
+        </div>
+    </div>
+</form>

@@ -1,0 +1,60 @@
+@model LeadFormViewModel
+@{
+    var canAssign = !User.IsInRole(Roles.SalesExecutive);
+}
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="LeadName" class="form-label">Lead Name <span class="text-danger">*</span></label>
+        <input asp-for="LeadName" class="form-control" />
+        <span asp-validation-for="LeadName" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="CompanyName" class="form-label">Company Name</label>
+        <input asp-for="CompanyName" class="form-control" />
+        <span asp-validation-for="CompanyName" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Email" class="form-label">Email</label>
+        <input asp-for="Email" class="form-control" type="email" />
+        <span asp-validation-for="Email" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Phone" class="form-label">Phone</label>
+        <input asp-for="Phone" class="form-control" maxlength="10" placeholder="10-digit mobile number" />
+        <span asp-validation-for="Phone" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Source" class="form-label">Source <span class="text-danger">*</span></label>
+        <select asp-for="Source" asp-items="Html.GetEnumSelectList<LeadSource>()" class="form-select"></select>
+        <span asp-validation-for="Source" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Status" class="form-label">Status <span class="text-danger">*</span></label>
+        <select asp-for="Status" asp-items="Model.StatusOptions.Select(s => new SelectListItem(s.ToString(), ((int)s).ToString()))" class="form-select"></select>
+        <span asp-validation-for="Status" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Priority" class="form-label">Priority <span class="text-danger">*</span></label>
+        <select asp-for="Priority" asp-items="Html.GetEnumSelectList<LeadPriority>()" class="form-select"></select>
+        <span asp-validation-for="Priority" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="ExpectedValue" class="form-label">Expected Value (INR)</label>
+        <input asp-for="ExpectedValue" class="form-control" type="number" min="0" max="10000000" step="1" />
+        <span asp-validation-for="ExpectedValue" class="text-danger small"></span>
+    </div>
+    @if (canAssign)
+    {
+        <div class="col-md-6">
+            <label asp-for="AssignedTo" class="form-label">Assigned To <span class="text-danger">*</span></label>
+            <select asp-for="AssignedTo" asp-items="Model.AssignableUsers.Select(u => new SelectListItem(u.Name, u.Id))" class="form-select"></select>
+            <span asp-validation-for="AssignedTo" class="text-danger small"></span>
+        </div>
+    }
+    <div class="col-12">
+        <label asp-for="Notes" class="form-label">Notes</label>
+        <textarea asp-for="Notes" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="Notes" class="text-danger small"></span>
+    </div>
+</div>

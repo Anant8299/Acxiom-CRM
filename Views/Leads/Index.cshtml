@@ -1,0 +1,91 @@
+@model LeadIndexViewModel
+@{
+    ViewData["Title"] = "Leads";
+    var q = Model.Query;
+    var inr = new System.Globalization.CultureInfo("en-IN");
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h4 mb-0">Leads</h2>
+    <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>New Lead</a>
+</div>
+
+<form method="get" class="card shadow-sm mb-3">
+    <div class="card-body row g-2 align-items-end">
+        <div class="col-md-3">
+            <label for="search" class="form-label small">Search</label>
+            <input id="search" name="search" value="@q.Search" class="form-control" placeholder="Name, company or email" />
+        </div>
+        <div class="col-md-2">
+            <label for="status" class="form-label small">Status</label>
+            <select id="status" name="status" class="form-select" asp-items="Html.GetEnumSelectList<LeadStatus>().Select(i => new SelectListItem(i.Text, i.Text, q.Status?.ToString() == i.Text))">
+                <option value="">All</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label for="source" class="form-label small">Source</label>
+            <select id="source" name="source" class="form-select" asp-items="Html.GetEnumSelectList<LeadSource>().Select(i => new SelectListItem(i.Text, i.Text, q.Source?.ToString() == i.Text))">
+                <option value="">All</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label for="assignedTo" class="form-label small">Assigned To</label>
+            <select id="assignedTo" name="assignedTo" class="form-select" asp-items="Model.Users.Select(u => new SelectListItem(u.Name, u.Id, u.Id == q.AssignedTo))">
+                <option value="">All</option>
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-outline-primary"><i class="bi bi-funnel me-1"></i>Apply</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+        </div>
+    </div>
+</form>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+            <tr>
+                <th><partial name="_SortHeader" model='new SortHeaderModel("code", "Code")' /></th>
+                <th><partial name="_SortHeader" model='new SortHeaderModel("name", "Name")' /></th>
+                <th><partial name="_SortHeader" model='new SortHeaderModel("company", "Company")' /></th>
+                <th><partial name="_SortHeader" model='new SortHeaderModel("source", "Source")' /></th>
+                <th><partial name="_SortHeader" model='new SortHeaderModel("status", "Status")' /></th>
+                <th><partial name="_SortHeader" model='new SortHeaderModel("priority", "Priority")' /></th>
+                <th class="text-end"><partial name="_SortHeader" model='new SortHeaderModel("value", "Expected Value")' /></th>
+                <th>Assigned To</th>
+                <th class="text-end">Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            @if (!Model.Result.Items.Any())
+            {
+                <tr><td colspan="9" class="text-center text-muted py-4">No records found.</td></tr>
+            }
+            @foreach (var l in Model.Result.Items)
+            {
+                var closed = LeadWorkflow.IsClosed(l.Status);
+                <tr>
+                    <td>@l.LeadCode</td>
+                    <td><a asp-action="Details" asp-route-id="@l.LeadId">@l.LeadName</a></td>
+                    <td>@l.CompanyName</td>
+                    <td>@l.Source</td>
+                    <td><partial name="_StatusBadge" model="l.Status" /></td>
+                    <td><partial name="_StatusBadge" model="l.Priority" /></td>
+                    <td class="text-end">@l.ExpectedValue.ToString("C0", inr)</td>
+                    <td>@l.AssignedToName</td>
+                    <td class="text-end text-nowrap">
+                        <a asp-action="Details" asp-route-id="@l.LeadId" class="btn btn-sm btn-outline-secondary" aria-label="View @l.LeadName"><i class="bi bi-eye"></i></a>
+                        @if (!closed)
+                        {
+                            <a asp-action="Edit" asp-route-id="@l.LeadId" class="btn btn-sm btn-outline-primary" aria-label="Edit @l.LeadName"><i class="bi bi-pencil"></i></a>
+                        }
+                        <button type="button" class="btn btn-sm btn-outline-danger" aria-label="Delete @l.LeadName"
+                                data-delete-url="@Url.Action("Delete", new { id = l.LeadId })" data-delete-name="@l.LeadName"><i class="bi bi-trash"></i></button>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+<partial name="_Pagination" model="Model.Result.Pager" />

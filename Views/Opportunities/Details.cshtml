@@ -1,0 +1,55 @@
+@model OpportunityDetailsViewModel
+@{
+    var o = Model.Opportunity;
+    ViewData["Title"] = o.OpportunityName;
+    var inr = new System.Globalization.CultureInfo("en-IN");
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h2 class="h4 mb-0">@o.OpportunityName <partial name="_StatusBadge" model="o.Stage" /> <partial name="_StatusBadge" model="o.Status" /></h2>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="/FollowUps/Create?opportunityId=@o.OpportunityId" class="btn btn-outline-primary btn-sm"><i class="bi bi-calendar-plus me-1"></i>Schedule Follow-Up</a>
+        <a asp-action="Edit" asp-route-id="@o.OpportunityId" class="btn btn-primary btn-sm"><i class="bi bi-pencil me-1"></i>Edit</a>
+        <button type="button" class="btn btn-outline-danger btn-sm" data-delete-url="@Url.Action("Delete", new { id = o.OpportunityId })" data-delete-name="@o.OpportunityName"><i class="bi bi-trash me-1"></i>Delete</button>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-3">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Customer</dt>
+            <dd class="col-sm-3"><a asp-controller="Customers" asp-action="Details" asp-route-id="@o.CustomerId">@o.Customer?.CustomerName</a></dd>
+            <dt class="col-sm-3">Lead</dt>
+            <dd class="col-sm-3">@if (o.Lead != null) { <a asp-controller="Leads" asp-action="Details" asp-route-id="@o.LeadId">@o.Lead.LeadName</a> } else { <span>-</span> }</dd>
+            <dt class="col-sm-3">Amount</dt><dd class="col-sm-3">@o.Amount.ToString("C0", inr)</dd>
+            <dt class="col-sm-3">Probability</dt><dd class="col-sm-3">@o.Probability%</dd>
+            <dt class="col-sm-3">Weighted Amount</dt><dd class="col-sm-3">@o.WeightedAmount.ToString("C0", inr)</dd>
+            <dt class="col-sm-3">Expected Close Date</dt><dd class="col-sm-3">@o.ExpectedCloseDate.ToString("dd MMM yyyy")</dd>
+            <dt class="col-sm-3">Source</dt><dd class="col-sm-3">@(o.Source ?? "-")</dd>
+            <dt class="col-sm-3">Assigned To</dt><dd class="col-sm-3">@o.AssignedUser?.FullName</dd>
+            <dt class="col-sm-3">Created</dt><dd class="col-sm-3">@o.CreatedDate.ToString("dd MMM yyyy HH:mm")</dd>
+            <dt class="col-sm-3">Closed</dt><dd class="col-sm-3">@(o.ClosedDate?.ToString("dd MMM yyyy") ?? "-")</dd>
+            <dt class="col-sm-3">Modified</dt><dd class="col-sm-9">@(o.ModifiedDate?.ToString("dd MMM yyyy HH:mm") ?? "-")</dd>
+            <dt class="col-sm-3">Notes</dt><dd class="col-sm-9">@o.Notes</dd>
+        </dl>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-3">
+    <div class="card-header bg-white"><h3 class="h6 mb-0">Follow-Ups (@Model.FollowUps.Count)</h3></div>
+    <ul class="list-group list-group-flush">
+        @if (!Model.FollowUps.Any()) { <li class="list-group-item text-muted text-center">No records found.</li> }
+        @foreach (var f in Model.FollowUps)
+        {
+            var overdue = f.Status == FollowUpStatus.Planned && f.FollowUpDate.Date < DateHelper.Today;
+            <li class="list-group-item d-flex justify-content-between @(overdue ? "list-group-item-danger" : "")">
+                <span><a asp-controller="FollowUps" asp-action="Edit" asp-route-id="@f.FollowUpId">@f.Subject</a> <small class="text-muted">@f.FollowUpType · @f.FollowUpDate.ToString("dd MMM yyyy") · @f.AssignedUser?.FullName</small></span>
+                <partial name="_StatusBadge" model="f.Status" />
+            </li>
+        }
+    </ul>
+</div>
+
+@if (Model.History != null)
+{
+    <partial name="_History" model="Model.History" />
+}

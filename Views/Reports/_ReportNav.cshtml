@@ -1,0 +1,16 @@
+@{
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    var items = new List<(string Action, string Label)>
+    {
+        ("Customers", "Customer"), ("Leads", "Lead"), ("FollowUps", "Follow-Up"), ("Opportunities", "Opportunity"),
+        ("Pipeline", "Pipeline"), ("Conversion", "Conversion")
+    };
+    if (User.IsInRole(Roles.Admin) || User.IsInRole(Roles.Manager)) items.Add(("UserActivity", "User Activity"));
+    if (User.IsInRole(Roles.Admin)) items.Add(("Audit", "Audit"));
+}
+<ul class="nav nav-tabs mb-3">
+    @foreach (var i in items)
+    {
+        <li class="nav-item"><a class="nav-link @(action == i.Action ? "active" : "")" asp-controller="Reports" asp-action="@i.Action">@i.Label</a></li>
+    }
+</ul>

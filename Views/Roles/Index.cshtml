@@ -1,0 +1,57 @@
+@model List<RoleSummary>
+@{
+    ViewData["Title"] = "Roles";
+    var matrix = new[]
+    {
+        new[] { "Dashboard", "Full", "Team", "Own" },
+        new[] { "Customers", "Full", "Team", "Own" },
+        new[] { "Leads", "Full", "Team", "Own" },
+        new[] { "Follow-Ups", "Full", "Team", "Own" },
+        new[] { "Opportunities", "Full", "Team", "Own" },
+        new[] { "Activities", "Full", "Team", "Own" },
+        new[] { "User Management", "Full", "View own team", "No" },
+        new[] { "Role Management", "Full", "No", "No" },
+        new[] { "Audit Log", "Full", "No", "No" },
+        new[] { "Reports", "All", "Team", "Own" },
+        new[] { "REST API", "Same scope as UI", "Same scope as UI", "Same scope as UI" }
+    };
+    string Cls(string v) => v switch { "No" => "text-muted", "Full" or "All" => "fw-semibold text-success", _ => "" };
+}
+<h2 class="h4 mb-3">Roles</h2>
+
+<div class="row g-3 mb-4">
+    @foreach (var r in Model)
+    {
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Role</div>
+                    <div class="h5 mb-2">@r.Name</div>
+                    <div><span class="fs-4 fw-semibold">@r.UserCount</span> <span class="text-muted">users</span> <span class="text-muted small">(@r.ActiveCount active)</span></div>
+                    <a asp-controller="Users" asp-action="Index" asp-route-role="@r.Name" class="small">View users</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-white"><h3 class="h6 mb-0">Permissions</h3></div>
+    <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+            <thead class="table-light"><tr><th>Module</th><th>Admin</th><th>Manager</th><th>Sales Executive</th></tr></thead>
+            <tbody>
+            @foreach (var row in matrix)
+            {
+                <tr>
+                    <td>@row[0]</td>
+                    <td class="@Cls(row[1])">@row[1]</td>
+                    <td class="@Cls(row[2])">@row[2]</td>
+                    <td class="@Cls(row[3])">@row[3]</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    <div class="card-footer bg-white small text-muted">"Team" = the manager plus every user whose manager is that manager. Roles are fixed; each user has exactly one role.</div>
+</div>

@@ -1,0 +1,107 @@
+@model UserIndexViewModel
+@{
+    ViewData["Title"] = "Users";
+    var q = Model.Query;
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h4 mb-0">Users @if (!Model.CanManage) { <small class="text-muted fs-6">(my team, read-only)</small> }</h2>
+    @if (Model.CanManage)
+    {
+        <a asp-action="Create" class="btn btn-primary"><i class="bi bi-person-plus me-1"></i>New User</a>
+    }
+</div>
+
+<form method="get" class="card shadow-sm mb-3">
+    <div class="card-body row g-2 align-items-end">
+        <div class="col-md-4">
+            <label for="search" class="form-label small">Search</label>
+            <input id="search" name="search" value="@q.Search" class="form-control" placeholder="Name or email" />
+        </div>
+        <div class="col-md-2">
+            <label for="role" class="form-label small">Role</label>
+            <select id="role" name="role" class="form-select" asp-items="Roles.AllRoles.Select(r => new SelectListItem(r, r, r == q.Role))">
+                <option value="">All</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label for="status" class="form-label small">Status</label>
+            <select id="status" name="status" class="form-select" asp-items="UserStatuses.All.Select(s => new SelectListItem(s, s, s == q.Status))">
+                <option value="">All</option>
+            </select>
+        </div>
+        <div class="col-md-4 d-flex gap-2">
+            <button type="submit" class="btn btn-outline-primary"><i class="bi bi-funnel me-1"></i>Apply</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+        </div>
+    </div>
+</form>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+            <tr>
+                <th><partial name="_SortHeader" model='new SortHeaderModel("name", "Name")' /></th>
+                <th><partial name="_SortHeader" model='new SortHeaderModel("email", "Email")' /></th>
+                <th><partial name="_SortHeader" model='new SortHeaderModel("role", "Role")' /></th>
+                <th><partial name="_SortHeader" model='new SortHeaderModel("manager", "Manager")' /></th>
+                <th><partial name="_SortHeader" model='new SortHeaderModel("status", "Status")' /></th>
+                <th><partial name="_SortHeader" model='new SortHeaderModel("created", "Created")' /></th>
+                <th class="text-end">Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            @if (!Model.Result.Items.Any())
+            {
+                <tr><td colspan="7" class="text-center text-muted py-4">No records found.</td></tr>
+            }
+            @foreach (var u in Model.Result.Items)
+            {
+                var self = u.Id == Model.CurrentUserId;
+                <tr>
+                    <td><a asp-action="Details" asp-route-id="@u.Id">@u.FullName</a> @if (self) { <span class="badge bg-light text-dark border">You</span> }</td>
+                    <td>@u.Email</td>
+                    <td>@u.Role</td>
+                    <td>@(u.ManagerName ?? "-")</td>
+                    <td><partial name="_StatusBadge" model="u.Status" /></td>
+                    <td class="text-nowrap">@u.CreatedDate.ToString("dd MMM yyyy")</td>
+                    <td class="text-end text-nowrap">
+                        <a asp-action="Details" asp-route-id="@u.Id" class="btn btn-sm btn-outline-secondary" aria-label="View @u.FullName"><i class="bi bi-eye"></i></a>
+                        @if (Model.CanManage)
+                        {
+                            <a asp-action="Edit" asp-route-id="@u.Id" class="btn btn-sm btn-outline-primary" aria-label="Edit @u.FullName"><i class="bi bi-pencil"></i></a>
+                            @if (u.IsLocked)
+                            {
+                                <form asp-action="Unlock" asp-route-id="@u.Id" method="post" class="d-inline" data-confirm="Unlock @u.FullName?">
+                                    <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                    <button type="submit" class="btn btn-sm btn-outline-warning" aria-label="Unlock @u.FullName" title="Unlock"><i class="bi bi-unlock"></i></button>
+                                </form>
+                            }
+                            @if (!self)
+                            {
+                                if (u.IsActive)
+                                {
+                                    <form asp-action="Deactivate" asp-route-id="@u.Id" method="post" class="d-inline" data-confirm="Deactivate @u.FullName? They will be signed out.">
+                                        <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="Deactivate @u.FullName" title="Deactivate"><i class="bi bi-person-dash"></i></button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <form asp-action="Activate" asp-route-id="@u.Id" method="post" class="d-inline" data-confirm="Activate @u.FullName?">
+                                        <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                        <button type="submit" class="btn btn-sm btn-outline-success" aria-label="Activate @u.FullName" title="Activate"><i class="bi bi-person-check"></i></button>
+                                    </form>
+                                }
+                            }
+                            <a asp-action="Details" asp-route-id="@u.Id" asp-fragment="reset" class="btn btn-sm btn-outline-secondary" aria-label="Reset password for @u.FullName" title="Reset password"><i class="bi bi-key"></i></a>
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+<partial name="_Pagination" model="Model.Result.Pager" />

@@ -1,0 +1,61 @@
+@model UserCreateViewModel
+@{
+    ViewData["Title"] = "New User";
+}
+<div class="card shadow-sm">
+    <div class="card-header bg-white"><h2 class="h5 mb-0">New User</h2></div>
+    <form asp-action="Create" method="post" class="card-body">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="FullName" class="form-label">Full Name <span class="text-danger">*</span></label>
+                <input asp-for="FullName" class="form-control" />
+                <span asp-validation-for="FullName" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Email" class="form-label">Email <span class="text-danger">*</span></label>
+                <input asp-for="Email" class="form-control" type="email" autocomplete="off" />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Role" class="form-label">Role <span class="text-danger">*</span></label>
+                <select asp-for="Role" asp-items="Roles.AllRoles.Select(r => new SelectListItem(r, r))" class="form-select" data-role-select></select>
+                <span asp-validation-for="Role" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6" data-manager-field>
+                <label asp-for="ManagerId" class="form-label">Manager</label>
+                <select asp-for="ManagerId" asp-items="Model.Managers.Select(m => new SelectListItem(m.Name, m.Id))" class="form-select">
+                    <option value="">(none)</option>
+                </select>
+                <span asp-validation-for="ManagerId" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Password" class="form-label">Initial Password <span class="text-danger">*</span></label>
+                <input asp-for="Password" class="form-control" autocomplete="new-password" />
+                <div class="form-text">At least 8 characters with upper case, lower case, digit and symbol.</div>
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="ConfirmPassword" class="form-label">Confirm Password <span class="text-danger">*</span></label>
+                <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" />
+                <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+            </div>
+        </div>
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Save</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            var role = document.querySelector('[data-role-select]');
+            var field = document.querySelector('[data-manager-field]');
+            function toggle() { field.style.display = role.value === 'SalesExecutive' ? '' : 'none'; }
+            role.addEventListener('change', toggle);
+            toggle();
+        })();
+    </script>
+}

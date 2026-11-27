@@ -1,0 +1,16 @@
+@model ActivityFormViewModel
+@{
+    ViewData["Title"] = "Edit Activity";
+}
+<div class="card shadow-sm">
+    <div class="card-header bg-white"><h2 class="h5 mb-0">Edit Activity</h2></div>
+    <form asp-action="Edit" asp-route-id="@Model.ActivityId" method="post" class="card-body">
+        <input type="hidden" asp-for="ActivityId" />
+        <partial name="_Form" model="Model" />
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Save</button>
+            <a asp-action="Details" asp-route-id="@Model.ActivityId" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

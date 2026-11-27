@@ -1,0 +1,103 @@
+@model UserDetailsViewModel
+@{
+    var u = Model.User;
+    ViewData["Title"] = u.FullName;
+    var showReset = ViewData["ShowReset"] as bool? == true;
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h2 class="h4 mb-0">@u.FullName <partial name="_StatusBadge" model="u.Status" /> <span class="text-muted small">@u.Role</span></h2>
+    <div class="d-flex flex-wrap gap-2">
+        @if (Model.CanManage)
+        {
+            <a asp-action="Edit" asp-route-id="@u.Id" class="btn btn-primary btn-sm"><i class="bi bi-pencil me-1"></i>Edit</a>
+            @if (u.IsLocked)
+            {
+                <form asp-action="Unlock" asp-route-id="@u.Id" method="post" class="d-inline" data-confirm="Unlock @u.FullName?">
+                    <button type="submit" class="btn btn-outline-warning btn-sm"><i class="bi bi-unlock me-1"></i>Unlock</button>
+                </form>
+            }
+            @if (!Model.IsSelf)
+            {
+                if (u.IsActive)
+                {
+                    <form asp-action="Deactivate" asp-route-id="@u.Id" method="post" class="d-inline" data-confirm="Deactivate @u.FullName? They will be signed out.">
+                        <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-person-dash me-1"></i>Deactivate</button>
+                    </form>
+                }
+                else
+                {
+                    <form asp-action="Activate" asp-route-id="@u.Id" method="post" class="d-inline" data-confirm="Activate @u.FullName?">
+                        <button type="submit" class="btn btn-outline-success btn-sm"><i class="bi bi-person-check me-1"></i>Activate</button>
+                    </form>
+                }
+            }
+            <a asp-controller="AuditLogs" asp-action="Index" asp-route-userId="@u.Id" class="btn btn-outline-secondary btn-sm"><i class="bi bi-clock-history me-1"></i>Actions by user</a>
+        }
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Back to list</a>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-3">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Email</dt><dd class="col-sm-3">@u.Email</dd>
+            <dt class="col-sm-3">Role</dt><dd class="col-sm-3">@u.Role</dd>
+            <dt class="col-sm-3">Manager</dt><dd class="col-sm-3">@(u.ManagerName ?? "-")</dd>
+            <dt class="col-sm-3">Status</dt><dd class="col-sm-3"><partial name="_StatusBadge" model="u.Status" /></dd>
+            <dt class="col-sm-3">Failed logins</dt><dd class="col-sm-3">@u.AccessFailedCount</dd>
+            <dt class="col-sm-3">Locked until (UTC)</dt><dd class="col-sm-3">@(u.IsLocked ? u.LockoutEnd!.Value.UtcDateTime.ToString("dd MMM yyyy HH:mm") : "-")</dd>
+            <dt class="col-sm-3">Created (UTC)</dt><dd class="col-sm-3">@u.CreatedDate.ToString("dd MMM yyyy HH:mm")</dd>
+        </dl>
+    </div>
+</div>
+
+@if (Model.TeamMembers.Any())
+{
+    <div class="card shadow-sm mb-3">
+        <div class="card-header bg-white"><h3 class="h6 mb-0">Team (@Model.TeamMembers.Count)</h3></div>
+        <ul class="list-group list-group-flush">
+            @foreach (var t in Model.TeamMembers)
+            {
+                <li class="list-group-item d-flex justify-content-between">
+                    <span><a asp-action="Details" asp-route-id="@t.Id">@t.FullName</a> <small class="text-muted">@t.Email</small></span>
+                    <partial name="_StatusBadge" model="t.Status" />
+                </li>
+            }
+        </ul>
+    </div>
+}
+
+@if (Model.CanManage)
+{
+    <div class="card shadow-sm mb-3" id="reset">
+        <div class="card-header bg-white"><h3 class="h6 mb-0"><i class="bi bi-key me-1"></i>Reset Password</h3></div>
+        <form asp-action="ResetPassword" asp-route-id="@u.Id" method="post" class="card-body">
+            @if (showReset)
+            {
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+            }
+            <div class="row g-3">
+                <div class="col-md-5">
+                    <label asp-for="Reset.NewPassword" class="form-label">New Password <span class="text-danger">*</span></label>
+                    <input asp-for="Reset.NewPassword" class="form-control" autocomplete="new-password" />
+                    <span asp-validation-for="Reset.NewPassword" class="text-danger small"></span>
+                </div>
+                <div class="col-md-5">
+                    <label asp-for="Reset.ConfirmPassword" class="form-label">Confirm Password <span class="text-danger">*</span></label>
+                    <input asp-for="Reset.ConfirmPassword" class="form-control" autocomplete="new-password" />
+                    <span asp-validation-for="Reset.ConfirmPassword" class="text-danger small"></span>
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-warning w-100">Reset</button>
+                </div>
+            </div>
+            <div class="form-text">At least 8 characters with upper case, lower case, digit and symbol. The user's other sessions are signed out.</div>
+        </form>
+    </div>
+}
+
+@if (Model.History != null)
+{
+    <partial name="_History" model="Model.History" />
+}
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

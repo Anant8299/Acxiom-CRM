@@ -1,0 +1,74 @@
+@model FollowUpFormViewModel
+@{
+    var canAssign = !User.IsInRole(Roles.SalesExecutive);
+}
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+<p class="text-muted small mb-3">Link the follow-up to at least one customer, lead or opportunity.</p>
+<div class="row g-3">
+    <div class="col-md-4">
+        <label asp-for="CustomerId" class="form-label">Customer</label>
+        <select asp-for="CustomerId" asp-items="Model.Customers.Select(c => new SelectListItem(c.Name, c.Id))" class="form-select">
+            <option value="">-- None --</option>
+        </select>
+        <span asp-validation-for="CustomerId" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="LeadId" class="form-label">Lead</label>
+        <select asp-for="LeadId" asp-items="Model.Leads.Select(l => new SelectListItem(l.Name, l.Id))" class="form-select">
+            <option value="">-- None --</option>
+        </select>
+        <span asp-validation-for="LeadId" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="OpportunityId" class="form-label">Opportunity</label>
+        <select asp-for="OpportunityId" asp-items="Model.Opportunities.Select(o => new SelectListItem(o.Name, o.Id))" class="form-select">
+            <option value="">-- None --</option>
+        </select>
+        <span asp-validation-for="OpportunityId" class="text-danger small"></span>
+    </div>
+    <div class="col-md-8">
+        <label asp-for="Subject" class="form-label">Subject <span class="text-danger">*</span></label>
+        <input asp-for="Subject" class="form-control" maxlength="150" />
+        <span asp-validation-for="Subject" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="FollowUpType" class="form-label">Type <span class="text-danger">*</span></label>
+        <select asp-for="FollowUpType" asp-items="Html.GetEnumSelectList<FollowUpType>()" class="form-select"></select>
+        <span asp-validation-for="FollowUpType" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="FollowUpDate" class="form-label">Follow-up Date <span class="text-danger">*</span></label>
+        @if (Model.IsEdit)
+        {
+            @* On edit an unchanged past date is allowed; the reschedule rule is checked on the server. *@
+            <input type="date" id="FollowUpDate" name="FollowUpDate" class="form-control"
+                   value="@Model.FollowUpDate?.ToString("yyyy-MM-dd")"
+                   data-val="true" data-val-required="Follow-up date is required." />
+        }
+        else
+        {
+            <input asp-for="FollowUpDate" type="date" class="form-control" min="@DateHelper.Today.ToString("yyyy-MM-dd")" />
+        }
+        <span asp-validation-for="FollowUpDate" class="text-danger small"></span>
+    </div>
+    @if (canAssign)
+    {
+        <div class="col-md-4">
+            <label asp-for="AssignedTo" class="form-label">Assigned To <span class="text-danger">*</span></label>
+            <select asp-for="AssignedTo" asp-items="Model.AssignableUsers.Select(u => new SelectListItem(u.Name, u.Id))" class="form-select"></select>
+            <span asp-validation-for="AssignedTo" class="text-danger small"></span>
+        </div>
+    }
+    @if (Model.IsEdit)
+    {
+        <div class="col-md-4">
+            <label class="form-label">Status</label>
+            <div><partial name="_StatusBadge" model="Model.Status" /></div>
+        </div>
+    }
+    <div class="col-12">
+        <label asp-for="Remarks" class="form-label">Remarks</label>
+        <textarea asp-for="Remarks" class="form-control" rows="3" maxlength="1000"></textarea>
+        <span asp-validation-for="Remarks" class="text-danger small"></span>
+    </div>
+</div>

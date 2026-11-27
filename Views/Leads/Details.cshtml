@@ -1,0 +1,123 @@
+@model LeadDetailsViewModel
+@{
+    var l = Model.Lead;
+    ViewData["Title"] = l.LeadName;
+    var closed = LeadWorkflow.IsClosed(l.Status);
+    var inr = new System.Globalization.CultureInfo("en-IN");
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h2 class="h4 mb-0">@l.LeadName <partial name="_StatusBadge" model="l.Status" /> <span class="text-muted small">@l.LeadCode</span></h2>
+    <div class="d-flex flex-wrap gap-2">
+        @if (l.Status == LeadStatus.Qualified)
+        {
+            <a asp-action="Convert" asp-route-id="@l.LeadId" class="btn btn-success btn-sm"><i class="bi bi-arrow-repeat me-1"></i>Convert</a>
+        }
+        <a href="/FollowUps/Create?leadId=@l.LeadId" class="btn btn-outline-primary btn-sm"><i class="bi bi-calendar-plus me-1"></i>Schedule Follow-Up</a>
+        <a href="/Activities/Create?leadId=@l.LeadId" class="btn btn-outline-primary btn-sm"><i class="bi bi-activity me-1"></i>Log Activity</a>
+        @if (!closed)
+        {
+            <a asp-action="Edit" asp-route-id="@l.LeadId" class="btn btn-primary btn-sm"><i class="bi bi-pencil me-1"></i>Edit</a>
+        }
+        <button type="button" class="btn btn-outline-danger btn-sm" data-delete-url="@Url.Action("Delete", new { id = l.LeadId })" data-delete-name="@l.LeadName"><i class="bi bi-trash me-1"></i>Delete</button>
+    </div>
+</div>
+
+@if (l.Status == LeadStatus.Converted)
+{
+    <div class="alert alert-success d-flex flex-wrap gap-2 align-items-center" role="status">
+        <i class="bi bi-check-circle"></i>
+        <span>Converted on @(l.ConvertedDate?.ToString("dd MMM yyyy") ?? "-").</span>
+        @if (l.ConvertedCustomer != null)
+        {
+            <span>Customer: <a asp-controller="Customers" asp-action="Details" asp-route-id="@l.ConvertedCustomerId">@l.ConvertedCustomer.CustomerName</a></span>
+        }
+        @if (l.ConvertedOpportunityId.HasValue)
+        {
+            <span>· <a asp-controller="Opportunities" asp-action="Details" asp-route-id="@l.ConvertedOpportunityId">View opportunity</a></span>
+        }
+    </div>
+}
+else if (closed)
+{
+    <div class="alert alert-secondary" role="status">This lead is closed and read-only.</div>
+}
+
+<div class="card shadow-sm mb-3">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Email</dt><dd class="col-sm-3">@(l.Email ?? "-")</dd>
+            <dt class="col-sm-3">Phone</dt><dd class="col-sm-3">@(l.Phone ?? "-")</dd>
+            <dt class="col-sm-3">Company</dt><dd class="col-sm-3">@(l.CompanyName ?? "-")</dd>
+            <dt class="col-sm-3">Source</dt><dd class="col-sm-3">@l.Source</dd>
+            <dt class="col-sm-3">Priority</dt><dd class="col-sm-3"><partial name="_StatusBadge" model="l.Priority" /></dd>
+            <dt class="col-sm-3">Expected Value</dt><dd class="col-sm-3">@l.ExpectedValue.ToString("C0", inr)</dd>
+            <dt class="col-sm-3">Assigned To</dt><dd class="col-sm-3">@l.AssignedUser?.FullName</dd>
+            <dt class="col-sm-3">Created</dt><dd class="col-sm-3">@l.CreatedDate.ToString("dd MMM yyyy HH:mm")</dd>
+            <dt class="col-sm-3">Modified</dt><dd class="col-sm-3">@(l.ModifiedDate?.ToString("dd MMM yyyy HH:mm") ?? "-")</dd>
+            <dt class="col-sm-3">Notes</dt><dd class="col-sm-9">@l.Notes</dd>
+        </dl>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-3">
+    <div class="card-header bg-white"><h3 class="h6 mb-0">Opportunities (@Model.Opportunities.Count)</h3></div>
+    <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+            <thead class="table-light"><tr><th>Name</th><th>Customer</th><th>Stage</th><th class="text-end">Amount</th><th>Probability</th><th>Close Date</th><th>Owner</th></tr></thead>
+            <tbody>
+            @if (!Model.Opportunities.Any()) { <tr><td colspan="7" class="text-center text-muted">No records found.</td></tr> }
+            @foreach (var o in Model.Opportunities)
+            {
+                <tr>
+                    <td><a asp-controller="Opportunities" asp-action="Details" asp-route-id="@o.OpportunityId">@o.OpportunityName</a></td>
+                    <td>@o.Customer?.CustomerName</td>
+                    <td><partial name="_StatusBadge" model="o.Stage" /></td>
+                    <td class="text-end">@o.Amount.ToString("C0", inr)</td>
+                    <td>@o.Probability%</td>
+                    <td>@o.ExpectedCloseDate.ToString("dd MMM yyyy")</td>
+                    <td>@o.AssignedUser?.FullName</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white"><h3 class="h6 mb-0">Follow-Ups (@Model.FollowUps.Count)</h3></div>
+            <ul class="list-group list-group-flush">
+                @if (!Model.FollowUps.Any()) { <li class="list-group-item text-muted text-center">No records found.</li> }
+                @foreach (var f in Model.FollowUps)
+                {
+                    var overdue = f.Status == FollowUpStatus.Planned && f.FollowUpDate.Date < DateHelper.Today;
+                    <li class="list-group-item d-flex justify-content-between @(overdue ? "list-group-item-danger" : "")">
+                        <span><a asp-controller="FollowUps" asp-action="Edit" asp-route-id="@f.FollowUpId">@f.Subject</a> <small class="text-muted">@f.FollowUpType · @f.FollowUpDate.ToString("dd MMM yyyy")</small></span>
+                        <partial name="_StatusBadge" model="f.Status" />
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white"><h3 class="h6 mb-0">Activities (@Model.Activities.Count)</h3></div>
+            <ul class="list-group list-group-flush">
+                @if (!Model.Activities.Any()) { <li class="list-group-item text-muted text-center">No records found.</li> }
+                @foreach (var a in Model.Activities)
+                {
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span><a asp-controller="Activities" asp-action="Details" asp-route-id="@a.ActivityId">@a.Subject</a> <small class="text-muted">@a.ActivityType · @a.ActivityDate.ToString("dd MMM yyyy")</small></span>
+                        <partial name="_StatusBadge" model="a.Status" />
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>
+
+@if (Model.History != null)
+{
+    <partial name="_History" model="Model.History" />
+}
