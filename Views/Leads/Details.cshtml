@@ -5,8 +5,10 @@
     var closed = LeadWorkflow.IsClosed(l.Status);
     var inr = new System.Globalization.CultureInfo("en-IN");
 }
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-    <h2 class="h4 mb-0">@l.LeadName <partial name="_StatusBadge" model="l.Status" /> <span class="text-muted small">@l.LeadCode</span></h2>
+<div class="page-header">
+    <div>
+        <h1 class="page-title">@l.LeadName <partial name="_StatusBadge" model="l.Status" /> <span class="text-muted small">@l.LeadCode</span></h1>
+    </div>
     <div class="d-flex flex-wrap gap-2">
         @if (l.Status == LeadStatus.Qualified)
         {
@@ -65,7 +67,7 @@ else if (closed)
         <table class="table table-sm align-middle mb-0">
             <thead class="table-light"><tr><th>Name</th><th>Customer</th><th>Stage</th><th class="text-end">Amount</th><th>Probability</th><th>Close Date</th><th>Owner</th></tr></thead>
             <tbody>
-            @if (!Model.Opportunities.Any()) { <tr><td colspan="7" class="text-center text-muted">No records found.</td></tr> }
+            @if (!Model.Opportunities.Any()) { <partial name="_EmptyRow" model="7" /> }
             @foreach (var o in Model.Opportunities)
             {
                 <tr>
@@ -88,7 +90,7 @@ else if (closed)
         <div class="card shadow-sm h-100">
             <div class="card-header bg-white"><h3 class="h6 mb-0">Follow-Ups (@Model.FollowUps.Count)</h3></div>
             <ul class="list-group list-group-flush">
-                @if (!Model.FollowUps.Any()) { <li class="list-group-item text-muted text-center">No records found.</li> }
+                @if (!Model.FollowUps.Any()) { <li class="list-group-item empty-state"><i class="bi bi-inbox" aria-hidden="true"></i><div class="text">Nothing here yet.</div></li> }
                 @foreach (var f in Model.FollowUps)
                 {
                     var overdue = f.Status == FollowUpStatus.Planned && f.FollowUpDate.Date < DateHelper.Today;
@@ -104,7 +106,7 @@ else if (closed)
         <div class="card shadow-sm h-100">
             <div class="card-header bg-white"><h3 class="h6 mb-0">Activities (@Model.Activities.Count)</h3></div>
             <ul class="list-group list-group-flush">
-                @if (!Model.Activities.Any()) { <li class="list-group-item text-muted text-center">No records found.</li> }
+                @if (!Model.Activities.Any()) { <li class="list-group-item empty-state"><i class="bi bi-inbox" aria-hidden="true"></i><div class="text">Nothing here yet.</div></li> }
                 @foreach (var a in Model.Activities)
                 {
                     <li class="list-group-item d-flex justify-content-between">

@@ -5,8 +5,11 @@
     var tabs = new[] { ("all", "All"), ("pending", "Pending"), ("overdue", "Overdue"), ("completed", "Completed") };
     var returnUrl = Context.Request.Path + Context.Request.QueryString;
 }
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h2 class="h4 mb-0">Follow-ups</h2>
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Follow-ups</h1>
+        <p class="page-subtitle">Scheduled calls, meetings, emails and visits.</p>
+    </div>
     <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>New Follow-up</a>
 </div>
 
@@ -20,44 +23,44 @@
     }
 </ul>
 
-<form method="get" class="card shadow-sm mb-3">
+<form method="get" class="card filter-card mb-4">
     <input type="hidden" name="tab" value="@q.Tab" />
     <div class="card-body row g-2 align-items-end">
-        <div class="col-md-2">
+        <div class="col-6 col-md-3 col-lg-2">
             <label for="from" class="form-label small">From</label>
-            <input id="from" name="from" type="date" value="@q.From?.ToString("yyyy-MM-dd")" class="form-control" />
+            <input id="from" name="from" type="date" value="@q.From?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
         </div>
-        <div class="col-md-2">
+        <div class="col-6 col-md-3 col-lg-2">
             <label for="to" class="form-label small">To</label>
-            <input id="to" name="to" type="date" value="@q.To?.ToString("yyyy-MM-dd")" class="form-control" />
+            <input id="to" name="to" type="date" value="@q.To?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
         </div>
-        <div class="col-md-2">
+        <div class="col-6 col-md-3 col-lg-2">
             <label for="status" class="form-label small">Status</label>
-            <select id="status" name="status" class="form-select" asp-items="Html.GetEnumSelectList<FollowUpStatus>().Select(i => new SelectListItem(i.Text, i.Text, q.Status?.ToString() == i.Text))">
+            <select id="status" name="status" class="form-select form-select-sm" asp-items="Html.GetEnumSelectList<FollowUpStatus>().Select(i => new SelectListItem(i.Text, i.Text, q.Status?.ToString() == i.Text))">
                 <option value="">All</option>
             </select>
         </div>
-        <div class="col-md-2">
+        <div class="col-6 col-md-3 col-lg-2">
             <label for="assignedTo" class="form-label small">Assigned To</label>
-            <select id="assignedTo" name="assignedTo" class="form-select" asp-items="Model.Users.Select(u => new SelectListItem(u.Name, u.Id, u.Id == q.AssignedTo))">
+            <select id="assignedTo" name="assignedTo" class="form-select form-select-sm" asp-items="Model.Users.Select(u => new SelectListItem(u.Name, u.Id, u.Id == q.AssignedTo))">
                 <option value="">All</option>
             </select>
         </div>
-        <div class="col-md-2">
+        <div class="col-6 col-md-3 col-lg-2">
             <label for="customerId" class="form-label small">Customer</label>
-            <select id="customerId" name="customerId" class="form-select" asp-items="Model.Customers.Select(c => new SelectListItem(c.Name, c.Id, c.Id == q.CustomerId?.ToString()))">
+            <select id="customerId" name="customerId" class="form-select form-select-sm" asp-items="Model.Customers.Select(c => new SelectListItem(c.Name, c.Id, c.Id == q.CustomerId?.ToString()))">
                 <option value="">All</option>
             </select>
         </div>
-        <div class="col-md-2">
+        <div class="col-6 col-md-3 col-lg-2">
             <label for="leadId" class="form-label small">Lead</label>
-            <select id="leadId" name="leadId" class="form-select" asp-items="Model.Leads.Select(l => new SelectListItem(l.Name, l.Id, l.Id == q.LeadId?.ToString()))">
+            <select id="leadId" name="leadId" class="form-select form-select-sm" asp-items="Model.Leads.Select(l => new SelectListItem(l.Name, l.Id, l.Id == q.LeadId?.ToString()))">
                 <option value="">All</option>
             </select>
         </div>
-        <div class="col-12 d-flex gap-2">
-            <button type="submit" class="btn btn-outline-primary"><i class="bi bi-funnel me-1"></i>Apply</button>
-            <a asp-action="Index" asp-route-tab="@q.Tab" class="btn btn-outline-secondary">Reset</a>
+        <div class="col-12 col-lg filter-actions">
+            <button type="submit" class="btn btn-sm btn-primary px-3"><i class="bi bi-funnel me-1"></i>Apply</button>
+            <a asp-action="Index" asp-route-tab="@q.Tab" class="btn btn-sm btn-light px-3">Reset</a>
         </div>
     </div>
 </form>
@@ -73,23 +76,23 @@
                 <th>Related To</th>
                 <th><partial name="_SortHeader" model='new SortHeaderModel("status", "Status")' /></th>
                 <th><partial name="_SortHeader" model='new SortHeaderModel("assigned", "Assigned To")' /></th>
-                <th class="text-end">Actions</th>
+                <th class="actions-col">Actions</th>
             </tr>
             </thead>
             <tbody>
             @if (!Model.Result.Items.Any())
             {
-                <tr><td colspan="7" class="text-center text-muted py-4">No records found.</td></tr>
+                <partial name="_EmptyRow" model="7" />
             }
             @foreach (var f in Model.Result.Items)
             {
-                <tr class="@(f.IsOverdue ? "table-danger" : "")">
+                <tr class="@(f.IsOverdue ? "row-overdue" : "")">
                     <td class="text-nowrap">
-                        @f.FollowUpDate.ToString("dd MMM yyyy")
-                        @if (f.IsOverdue) { <span class="badge bg-danger ms-1">Overdue</span> }
+                        <span class="@(f.IsOverdue ? "overdue-date" : "")">@f.FollowUpDate.ToString("dd MMM yyyy")</span>
+                        @if (f.IsOverdue) { <span class="badge rounded-pill bg-danger-subtle text-danger-emphasis border border-danger-subtle ms-1">Overdue</span> }
                     </td>
                     <td>@f.Subject</td>
-                    <td>@f.FollowUpType</td>
+                    <td><span class="badge rounded-pill bg-secondary-subtle text-secondary-emphasis">@f.FollowUpType</span></td>
                     <td class="small">
                         @if (f.CustomerId.HasValue) { <div><i class="bi bi-building me-1"></i><a asp-controller="Customers" asp-action="Details" asp-route-id="@f.CustomerId">@f.CustomerName</a></div> }
                         @if (f.LeadId.HasValue) { <div><i class="bi bi-person me-1"></i><a asp-controller="Leads" asp-action="Details" asp-route-id="@f.LeadId">@f.LeadName</a></div> }
@@ -97,7 +100,7 @@
                     </td>
                     <td><partial name="_StatusBadge" model="f.Status" /></td>
                     <td>@f.AssignedToName</td>
-                    <td class="text-end text-nowrap">
+                    <td class="actions-cell"><div class="btn-group btn-group-sm" role="group" aria-label="Row actions">
                         <a asp-action="Edit" asp-route-id="@f.FollowUpId" class="btn btn-sm btn-outline-primary"
                            aria-label="@(f.Status == FollowUpStatus.Planned ? "Edit or reschedule" : "Edit") @f.Subject"
                            title="@(f.Status == FollowUpStatus.Planned ? "Edit / Reschedule" : "Edit")"><i class="bi bi-pencil"></i></a>
@@ -116,7 +119,7 @@
                                 <button type="submit" class="btn btn-sm btn-outline-secondary" title="Cancel" aria-label="Cancel @f.Subject"><i class="bi bi-slash-circle"></i></button>
                             </form>
                         }
-                    </td>
+                    </div></td>
                 </tr>
             }
             </tbody>

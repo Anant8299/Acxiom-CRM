@@ -85,9 +85,9 @@
             </div>
         </fieldset>
 
-        <div class="mt-4 d-flex gap-2">
+        <div class="form-actions">
+            <a asp-action="Details" asp-route-id="@Model.LeadId" class="btn btn-light">Cancel</a>
             <button type="submit" class="btn btn-success"><i class="bi bi-arrow-repeat me-1"></i>Convert</button>
-            <a asp-action="Details" asp-route-id="@Model.LeadId" class="btn btn-outline-secondary">Cancel</a>
         </div>
     </form>
 </div>

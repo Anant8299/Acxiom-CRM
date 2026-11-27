@@ -19,7 +19,28 @@ public class ScopeService
         _user = user;
     }
 
+    private string? _role;
+
     public string CurrentUserId => _user.UserId ?? string.Empty;
+
+    /// <summary>
+    /// The current user's role read from the database (not the cookie), so a role or team change
+    /// takes effect on the very next request.
+    /// </summary>
+    public async Task<string> GetRoleAsync()
+    {
+        if (_role != null) return _role;
+        var me = _user.UserId ?? string.Empty;
+        var roles = await _db.UserRoles.Where(ur => ur.UserId == me)
+            .Join(_db.Roles, ur => ur.RoleId, r => r.Id, (ur, r) => r.Name!).ToListAsync();
+        _role = roles.Contains(Roles.Admin) ? Roles.Admin
+            : roles.Contains(Roles.Manager) ? Roles.Manager
+            : Roles.SalesExecutive;
+        return _role;
+    }
+
+    public async Task<bool> IsAdminAsync() => await GetRoleAsync() == Roles.Admin;
+    public async Task<bool> IsManagerAsync() => await GetRoleAsync() == Roles.Manager;
 
     /// <summary>null = no restriction (Admin). Manager = self + team. SalesExecutive = self.</summary>
     public async Task<List<string>?> GetVisibleUserIdsAsync()
@@ -27,9 +48,10 @@ public class ScopeService
         if (_loaded) return _visible;
         _loaded = true;
         var me = _user.UserId ?? string.Empty;
-        if (_user.IsAdmin)
+        var role = await GetRoleAsync();
+        if (role == Roles.Admin)
             _visible = null;
-        else if (_user.IsManager)
+        else if (role == Roles.Manager)
         {
             var team = await _db.Users.Where(u => u.ManagerId == me).Select(u => u.Id).ToListAsync();
             _visible = new List<string> { me };
@@ -58,9 +80,10 @@ public class ScopeService
     public async Task<List<UserOption>> GetAssignableUsersAsync()
     {
         var me = _user.UserId ?? string.Empty;
+        var role = await GetRoleAsync();
         IQueryable<ApplicationUser> q = _db.Users.Where(u => u.IsActive);
-        if (_user.IsAdmin) { }
-        else if (_user.IsManager) q = q.Where(u => u.Id == me || u.ManagerId == me);
+        if (role == Roles.Admin) { }
+        else if (role == Roles.Manager) q = q.Where(u => u.Id == me || u.ManagerId == me);
         else q = q.Where(u => u.Id == me);
         return await q.OrderBy(u => u.FullName).Select(u => new UserOption(u.Id, u.FullName)).ToListAsync();
     }
@@ -72,7 +95,7 @@ public class ScopeService
     public async Task<string?> ResolveAssigneeAsync(string? requested)
     {
         var me = _user.UserId ?? string.Empty;
-        if (_user.IsSalesExecutive || string.IsNullOrWhiteSpace(requested)) return me;
+        if (await GetRoleAsync() == Roles.SalesExecutive || string.IsNullOrWhiteSpace(requested)) return me;
         var allowed = await GetAssignableUsersAsync();
         return allowed.Any(a => a.Id == requested) ? requested : null;
     }

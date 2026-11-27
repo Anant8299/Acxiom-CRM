@@ -3,44 +3,49 @@
     ViewData["Title"] = Model.Title;
     var f = Model.Filter;
 }
+<div class="page-header">
+    <div>
+        <h1 class="page-title">@Model.Title</h1>
+        <p class="page-subtitle">Filter, sort and page through the records in your scope.</p>
+    </div>
+</div>
 <partial name="_ReportNav" />
-<h2 class="h5 mb-3">@Model.Title</h2>
 
-<form method="get" class="card shadow-sm mb-3">
+<form method="get" class="card filter-card mb-4">
     <div class="card-body row g-2 align-items-end">
         @if (Model.Action != "UserActivity")
         {
-            <div class="col-md-3">
+            <div class="col-12 col-md-6 col-lg-3">
                 <label for="search" class="form-label small">Search</label>
-                <input id="search" name="search" value="@f.Search" class="form-control" />
+                <input id="search" name="search" value="@f.Search" class="form-control form-control-sm" />
             </div>
         }
         @if (Model.StatusOptions.Any())
         {
-            <div class="col-md-2">
+            <div class="col-6 col-md-3 col-lg-2">
                 <label for="status" class="form-label small">@(Model.Action == "Opportunities" ? "Stage" : "Status")</label>
-                <select id="status" name="status" class="form-select" asp-items="Model.StatusOptions.Select(s => new SelectListItem(s, s, s == f.Status))">
+                <select id="status" name="status" class="form-select form-select-sm" asp-items="Model.StatusOptions.Select(s => new SelectListItem(s, s, s == f.Status))">
                     <option value="">All</option>
                 </select>
             </div>
         }
-        <div class="col-md-2">
+        <div class="col-6 col-md-3 col-lg-2">
             <label for="assignedTo" class="form-label small">@(Model.Action == "UserActivity" ? "User" : "Owner")</label>
-            <select id="assignedTo" name="assignedTo" class="form-select" asp-items="Model.Users.Select(u => new SelectListItem(u.Name, u.Id, u.Id == f.AssignedTo))">
+            <select id="assignedTo" name="assignedTo" class="form-select form-select-sm" asp-items="Model.Users.Select(u => new SelectListItem(u.Name, u.Id, u.Id == f.AssignedTo))">
                 <option value="">All</option>
             </select>
         </div>
-        <div class="col-md-2">
+        <div class="col-6 col-md-3 col-lg-2">
             <label for="from" class="form-label small">@Model.DateLabel from</label>
-            <input id="from" type="date" name="from" value="@f.From?.ToString("yyyy-MM-dd")" class="form-control" />
+            <input id="from" type="date" name="from" value="@f.From?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
         </div>
-        <div class="col-md-2">
+        <div class="col-6 col-md-3 col-lg-2">
             <label for="to" class="form-label small">to</label>
-            <input id="to" type="date" name="to" value="@f.To?.ToString("yyyy-MM-dd")" class="form-control" />
+            <input id="to" type="date" name="to" value="@f.To?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
         </div>
-        <div class="col-auto d-flex gap-2">
-            <button type="submit" class="btn btn-outline-primary"><i class="bi bi-funnel me-1"></i>Apply</button>
-            <a asp-action="@Model.Action" class="btn btn-outline-secondary">Reset</a>
+        <div class="col-12 col-lg filter-actions">
+            <button type="submit" class="btn btn-sm btn-primary px-3"><i class="bi bi-funnel me-1"></i>Apply</button>
+            <a asp-action="@Model.Action" class="btn btn-sm btn-light px-3">Reset</a>
         </div>
     </div>
 </form>
@@ -50,7 +55,7 @@
     <div class="d-flex flex-wrap gap-2 mb-3">
         @foreach (var s in Model.Summary)
         {
-            <span class="badge text-bg-light border p-2">@s.Label: <strong>@s.Value</strong></span>
+            <span class="badge rounded-pill bg-white text-body border fw-normal px-3 py-2">@s.Label <strong class="ms-1">@s.Value</strong></span>
         }
     </div>
 }
@@ -69,7 +74,7 @@
             <tbody>
             @if (!Model.Result.Items.Any())
             {
-                <tr><td colspan="@Model.Columns.Count" class="text-center text-muted py-4">No records found.</td></tr>
+                <partial name="_EmptyRow" model="Model.Columns.Count" />
             }
             @foreach (var r in Model.Result.Items)
             {

@@ -3,8 +3,10 @@
     var c = Model.Customer;
     ViewData["Title"] = c.CustomerName;
 }
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-    <h2 class="h4 mb-0">@c.CustomerName <partial name="_StatusBadge" model="c.Status" /> <span class="text-muted small">@c.CustomerCode</span></h2>
+<div class="page-header">
+    <div>
+        <h1 class="page-title">@c.CustomerName <partial name="_StatusBadge" model="c.Status" /> <span class="text-muted small">@c.CustomerCode</span></h1>
+    </div>
     <div class="d-flex flex-wrap gap-2">
         <a asp-controller="Opportunities" asp-action="Create" asp-route-customerId="@c.CustomerId" class="btn btn-outline-primary btn-sm"><i class="bi bi-briefcase me-1"></i>New Opportunity</a>
         <a asp-controller="FollowUps" asp-action="Create" asp-route-customerId="@c.CustomerId" class="btn btn-outline-primary btn-sm"><i class="bi bi-calendar-plus me-1"></i>Schedule Follow-Up</a>
@@ -21,7 +23,7 @@
             <dt class="col-sm-3">Phone</dt><dd class="col-sm-3">@c.Phone</dd>
             <dt class="col-sm-3">Company</dt><dd class="col-sm-3">@c.CompanyName</dd>
             <dt class="col-sm-3">Assigned To</dt><dd class="col-sm-3">@c.AssignedUser?.FullName</dd>
-            <dt class="col-sm-3">Address</dt><dd class="col-sm-9">@c.Address @(string.IsNullOrEmpty(c.City) ? "" : ", " + c.City) @(string.IsNullOrEmpty(c.State) ? "" : ", " + c.State)</dd>
+            <dt class="col-sm-3">Address</dt><dd class="col-sm-9">@(string.Join(", ", new[] { c.Address, c.City, c.State }.Where(x => !string.IsNullOrWhiteSpace(x))) is var addr && addr.Length > 0 ? addr : "–")</dd>
             <dt class="col-sm-3">Created</dt><dd class="col-sm-3">@c.CreatedDate.ToString("dd MMM yyyy HH:mm")</dd>
             <dt class="col-sm-3">Modified</dt><dd class="col-sm-3">@(c.ModifiedDate?.ToString("dd MMM yyyy HH:mm") ?? "-")</dd>
             <dt class="col-sm-3">Notes</dt><dd class="col-sm-9">@c.Notes</dd>
@@ -35,7 +37,7 @@
         <table class="table table-sm align-middle mb-0">
             <thead class="table-light"><tr><th>Name</th><th>Stage</th><th class="text-end">Amount</th><th>Probability</th><th>Close Date</th><th>Owner</th></tr></thead>
             <tbody>
-            @if (!Model.Opportunities.Any()) { <tr><td colspan="6" class="text-center text-muted">No records found.</td></tr> }
+            @if (!Model.Opportunities.Any()) { <partial name="_EmptyRow" model="6" /> }
             @foreach (var o in Model.Opportunities)
             {
                 <tr>
@@ -57,7 +59,7 @@
         <div class="card shadow-sm h-100">
             <div class="card-header bg-white"><h3 class="h6 mb-0">Follow-Ups (@Model.FollowUps.Count)</h3></div>
             <ul class="list-group list-group-flush">
-                @if (!Model.FollowUps.Any()) { <li class="list-group-item text-muted text-center">No records found.</li> }
+                @if (!Model.FollowUps.Any()) { <li class="list-group-item empty-state"><i class="bi bi-inbox" aria-hidden="true"></i><div class="text">Nothing here yet.</div></li> }
                 @foreach (var f in Model.FollowUps)
                 {
                     var overdue = f.Status == FollowUpStatus.Planned && f.FollowUpDate.Date < DateHelper.Today;
@@ -73,7 +75,7 @@
         <div class="card shadow-sm h-100">
             <div class="card-header bg-white"><h3 class="h6 mb-0">Activities (@Model.Activities.Count)</h3></div>
             <ul class="list-group list-group-flush">
-                @if (!Model.Activities.Any()) { <li class="list-group-item text-muted text-center">No records found.</li> }
+                @if (!Model.Activities.Any()) { <li class="list-group-item empty-state"><i class="bi bi-inbox" aria-hidden="true"></i><div class="text">Nothing here yet.</div></li> }
                 @foreach (var a in Model.Activities)
                 {
                     <li class="list-group-item d-flex justify-content-between">

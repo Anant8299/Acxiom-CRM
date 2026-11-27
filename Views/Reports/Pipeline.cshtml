@@ -3,8 +3,13 @@
     ViewData["Title"] = "Pipeline Report";
     var inr = new System.Globalization.CultureInfo("en-IN");
 }
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Pipeline Report</h1>
+        <p class="page-subtitle">Stage-wise and owner-wise pipeline with weighted totals.</p>
+    </div>
+</div>
 <partial name="_ReportNav" />
-<h2 class="h5 mb-3">Pipeline Report</h2>
 <partial name="_DateFilter" model="Model.Filter" />
 
 <div class="row g-3 mb-3">
@@ -33,7 +38,7 @@
         <table class="table table-sm align-middle mb-0">
             <thead class="table-light"><tr><th>Owner</th><th class="text-end">Open</th><th class="text-end">Open Amount</th><th class="text-end">Weighted</th></tr></thead>
             <tbody>
-            @if (!Model.ByOwner.Any()) { <tr><td colspan="4" class="text-center text-muted">No records found.</td></tr> }
+            @if (!Model.ByOwner.Any()) { <partial name="_EmptyRow" model="4" /> }
             @foreach (var r in Model.ByOwner)
             {
                 <tr><td>@r.OwnerName</td><td class="text-end">@r.OpenCount</td><td class="text-end">@r.OpenAmount.ToString("C0", inr)</td><td class="text-end">@r.WeightedAmount.ToString("C0", inr)</td></tr>

@@ -5,10 +5,41 @@
     var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
     var appUser = await UserManager.GetUserAsync(User);
     var role = User.FindFirstValue(ClaimTypes.Role) ?? "";
-    string Active(string c, string? a = null) =>
-        string.Equals(controller, c, StringComparison.OrdinalIgnoreCase) &&
-        (a == null || string.Equals(action, a, StringComparison.OrdinalIgnoreCase)) ? "active" : "";
+    var fullName = appUser?.FullName ?? User.Identity?.Name ?? "";
+    var initials = string.Concat(fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => char.ToUpperInvariant(p[0])));
+    var roleLabel = role == Roles.SalesExecutive ? "Sales Executive" : role;
     var isPipeline = controller == "Opportunities" && action == "Pipeline";
+    string Active(string c) => string.Equals(controller, c, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+
+    // Breadcrumb: section (controller) › page title
+    var sectionNames = new Dictionary<string, string>
+    {
+        ["Dashboard"] = "Dashboard", ["Customers"] = "Customers", ["Leads"] = "Leads",
+        ["Opportunities"] = isPipeline ? "Pipeline" : "Opportunities", ["FollowUps"] = "Follow-Ups",
+        ["Activities"] = "Activities", ["Reports"] = "Reports", ["Users"] = "Users",
+        ["Roles"] = "Roles & Permissions", ["AuditLogs"] = "Audit Log"
+    };
+    var sectionName = sectionNames.GetValueOrDefault(controller, controller);
+    var pageTitle = ViewData["Title"]?.ToString() ?? "";
+    var showCrumbPage = !string.IsNullOrEmpty(pageTitle) && !string.Equals(pageTitle, sectionName, StringComparison.OrdinalIgnoreCase) && action != "Index";
+
+    var nav = new List<(string Controller, string Action, string Icon, string Label, bool IsActive, bool Visible)>
+    {
+        ("Dashboard", "Index", "bi-speedometer2", "Dashboard", Active("Dashboard") != "", true),
+        ("Customers", "Index", "bi-people", "Customers", Active("Customers") != "", true),
+        ("Leads", "Index", "bi-person-plus", "Leads", Active("Leads") != "", true),
+        ("Opportunities", "Index", "bi-briefcase", "Opportunities", controller == "Opportunities" && !isPipeline, true),
+        ("Opportunities", "Pipeline", "bi-kanban", "Pipeline", isPipeline, true),
+        ("FollowUps", "Index", "bi-calendar-check", "Follow-Ups", Active("FollowUps") != "", true),
+        ("Activities", "Index", "bi-activity", "Activities", Active("Activities") != "", true),
+        ("Reports", "Index", "bi-bar-chart", "Reports", Active("Reports") != "", true),
+    };
+    var adminNav = new List<(string Controller, string Action, string Icon, string Label, bool IsActive, bool Visible)>
+    {
+        ("Users", "Index", "bi-person-gear", "Users", Active("Users") != "", User.IsInRole(Roles.Admin) || User.IsInRole(Roles.Manager)),
+        ("Roles", "Index", "bi-shield-lock", "Roles & Permissions", Active("Roles") != "", User.IsInRole(Roles.Admin)),
+        ("AuditLogs", "Index", "bi-journal-text", "Audit Log", Active("AuditLogs") != "", User.IsInRole(Roles.Admin)),
+    };
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -16,90 +47,117 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - AcxiomCRM</title>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
-<body class="bg-light">
-<div class="d-flex">
-    <aside class="offcanvas-lg offcanvas-start bg-dark text-white sidebar" tabindex="-1" id="sidebar" aria-labelledby="sidebarLabel">
-        <div class="offcanvas-header border-bottom border-secondary">
-            <a class="h5 mb-0 text-white text-decoration-none" id="sidebarLabel" asp-controller="Dashboard" asp-action="Index">
-                <i class="bi bi-diagram-3 text-primary"></i> AcxiomCRM
+<body>
+<div class="app-shell">
+    <aside class="offcanvas-lg offcanvas-start app-sidebar" tabindex="-1" id="sidebar" aria-labelledby="sidebarLabel">
+        <div class="sidebar-brand">
+            <a class="brand-link" id="sidebarLabel" asp-controller="Dashboard" asp-action="Index">
+                <span class="brand-mark"><i class="bi bi-diagram-3-fill"></i></span>
+                <span>AcxiomCRM</span>
             </a>
             <button type="button" class="btn-close btn-close-white d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#sidebar" aria-label="Close menu"></button>
         </div>
-        <div class="offcanvas-body p-0">
-            <nav class="nav nav-pills flex-column p-2 w-100" aria-label="Main">
-                <a class="nav-link text-white @Active("Dashboard")" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a>
-                <a class="nav-link text-white @Active("Customers")" asp-controller="Customers" asp-action="Index"><i class="bi bi-people me-2"></i>Customers</a>
-                <a class="nav-link text-white @Active("Leads")" asp-controller="Leads" asp-action="Index"><i class="bi bi-person-plus me-2"></i>Leads</a>
-                <a class="nav-link text-white @(controller == "Opportunities" && !isPipeline ? "active" : "")" asp-controller="Opportunities" asp-action="Index"><i class="bi bi-briefcase me-2"></i>Opportunities</a>
-                <a class="nav-link text-white @(isPipeline ? "active" : "")" asp-controller="Opportunities" asp-action="Pipeline"><i class="bi bi-kanban me-2"></i>Pipeline</a>
-                <a class="nav-link text-white @Active("FollowUps")" asp-controller="FollowUps" asp-action="Index"><i class="bi bi-calendar-check me-2"></i>Follow-Ups</a>
-                <a class="nav-link text-white @Active("Activities")" asp-controller="Activities" asp-action="Index"><i class="bi bi-activity me-2"></i>Activities</a>
-                <a class="nav-link text-white @Active("Reports")" asp-controller="Reports" asp-action="Index"><i class="bi bi-bar-chart me-2"></i>Reports</a>
-                @if (User.IsInRole(Roles.Admin) || User.IsInRole(Roles.Manager))
+
+        <nav class="sidebar-nav" aria-label="Main">
+            <div class="nav-section">Workspace</div>
+            @foreach (var n in nav)
+            {
+                <a class="sidebar-link @(n.IsActive ? "active" : "")" asp-controller="@n.Controller" asp-action="@n.Action" aria-current="@(n.IsActive ? "page" : null)">
+                    <i class="bi @n.Icon"></i><span>@n.Label</span>
+                </a>
+            }
+            @if (adminNav.Any(n => n.Visible))
+            {
+                <div class="nav-section">Administration</div>
+                @foreach (var n in adminNav.Where(n => n.Visible))
                 {
-                    <a class="nav-link text-white @Active("Users")" asp-controller="Users" asp-action="Index"><i class="bi bi-person-gear me-2"></i>Users</a>
+                    <a class="sidebar-link @(n.IsActive ? "active" : "")" asp-controller="@n.Controller" asp-action="@n.Action" aria-current="@(n.IsActive ? "page" : null)">
+                        <i class="bi @n.Icon"></i><span>@n.Label</span>
+                    </a>
                 }
-                @if (User.IsInRole(Roles.Admin))
-                {
-                    <a class="nav-link text-white @Active("Roles")" asp-controller="Roles" asp-action="Index"><i class="bi bi-shield-lock me-2"></i>Roles &amp; Permissions</a>
-                    <a class="nav-link text-white @Active("AuditLogs")" asp-controller="AuditLogs" asp-action="Index"><i class="bi bi-journal-text me-2"></i>Audit Log</a>
-                }
-            </nav>
+            }
+        </nav>
+
+        <div class="sidebar-user">
+            <span class="avatar">@initials</span>
+            <div class="sidebar-user-text">
+                <div class="name">@fullName</div>
+                <div class="role">@roleLabel</div>
+            </div>
         </div>
     </aside>
 
-    <div class="flex-grow-1 min-vh-100 d-flex flex-column main-area">
-        <header class="navbar bg-white border-bottom px-3 sticky-top">
-            <div class="d-flex align-items-center gap-2">
-                <button class="btn btn-outline-secondary btn-sm d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-controls="sidebar" aria-label="Open menu">
-                    <i class="bi bi-list"></i>
+    <div class="app-main">
+        <header class="app-topbar">
+            <div class="d-flex align-items-center gap-2 min-w-0">
+                <button class="btn btn-light btn-sm d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-controls="sidebar" aria-label="Open menu">
+                    <i class="bi bi-list fs-5"></i>
                 </button>
-                <h1 class="h5 mb-0">@ViewData["Title"]</h1>
+                <nav aria-label="breadcrumb" class="min-w-0">
+                    <ol class="breadcrumb mb-0 small text-truncate">
+                        <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index"><i class="bi bi-house-door"></i><span class="visually-hidden">Home</span></a></li>
+                        @if (showCrumbPage)
+                        {
+                            <li class="breadcrumb-item"><a asp-controller="@controller" asp-action="Index">@sectionName</a></li>
+                            <li class="breadcrumb-item active text-truncate" aria-current="page">@pageTitle</li>
+                        }
+                        else
+                        {
+                            <li class="breadcrumb-item active" aria-current="page">@sectionName</li>
+                        }
+                    </ol>
+                </nav>
             </div>
             <div class="dropdown">
-                <button class="btn btn-link text-dark text-decoration-none dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                    <i class="bi bi-person-circle me-1"></i>@(appUser?.FullName ?? User.Identity?.Name)
-                    <span class="badge bg-primary ms-1">@role</span>
+                <button class="btn user-menu-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <span class="avatar avatar-sm">@initials</span>
+                    <span class="d-none d-sm-inline text-start lh-sm">
+                        <span class="d-block fw-semibold small">@fullName</span>
+                        <span class="d-block text-muted" style="font-size:.72rem">@roleLabel</span>
+                    </span>
                 </button>
-                <ul class="dropdown-menu dropdown-menu-end">
+                <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0">
                     <li><span class="dropdown-item-text small text-muted">@User.Identity?.Name</span></li>
                     <li><hr class="dropdown-divider" /></li>
                     <li>
-                        <form asp-controller="Account" asp-action="Logout" method="post" class="px-2">
-                            <button type="submit" class="dropdown-item"><i class="bi bi-box-arrow-right me-1"></i>Logout</button>
+                        <form asp-controller="Account" asp-action="Logout" method="post">
+                            <button type="submit" class="dropdown-item"><i class="bi bi-box-arrow-right me-2"></i>Logout</button>
                         </form>
                     </li>
                 </ul>
             </div>
         </header>
 
-        <main class="container-fluid py-4 flex-grow-1">
+        <main class="app-content">
             <partial name="_Alerts" />
             @RenderBody()
         </main>
 
-        <footer class="text-muted small text-center py-3 border-top bg-white">AcxiomCRM &copy; 2026</footer>
+        <footer class="app-footer">AcxiomCRM &copy; 2026</footer>
     </div>
 </div>
 
 <!-- Shared delete confirmation modal (driven by data-delete-url / data-delete-name in site.js) -->
 <div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteTitle" aria-hidden="true">
-    <div class="modal-dialog">
-        <form method="post" id="confirmDeleteForm" class="modal-content">
+    <div class="modal-dialog modal-dialog-centered">
+        <form method="post" id="confirmDeleteForm" class="modal-content border-0 rounded-4">
             @Html.AntiForgeryToken()
-            <div class="modal-header">
-                <h2 class="modal-title h5" id="confirmDeleteTitle">Confirm delete</h2>
+            <div class="modal-header border-0 pb-0">
+                <h2 class="modal-title h5" id="confirmDeleteTitle"><i class="bi bi-exclamation-triangle text-danger me-2"></i>Confirm delete</h2>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 Delete <strong id="confirmDeleteName"></strong>? This cannot be undone from the UI.
             </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
                 <button type="submit" class="btn btn-danger">Delete</button>
             </div>
         </form>
@@ -107,7 +165,7 @@
 </div>
 
 <script src="~/lib/jquery/dist/jquery.min.js"></script>
-<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="~/js/site.js" asp-append-version="true"></script>
 @await RenderSectionAsync("Scripts", required: false)
 </body>

@@ -106,16 +106,19 @@ public class DashboardService
             .OrderBy(f => f.FollowUpDate).Take(5).ToListAsync();
 
         // Role extras
-        if (_user.IsAdmin)
+        var isAdmin = await _scope.IsAdminAsync();
+        var isManager = await _scope.IsManagerAsync();
+        if (isAdmin)
         {
             var since = DateTime.UtcNow.AddDays(-7);
             vm.ExtraKpis.Add(new KpiCard { Label = "Active Users", Value = (await _db.Users.CountAsync(u => u.IsActive)).ToString(), Icon = "bi-person-check", Color = "primary", Url = "/Users" });
             vm.ExtraKpis.Add(new KpiCard { Label = "Failed Logins (7 days)", Value = (await _db.AuditLogs.CountAsync(a => a.Action == AuditActions.LoginFailed && a.CreatedDate >= since)).ToString(), Icon = "bi-shield-exclamation", Color = "danger", Url = "/AuditLogs?action=LoginFailed" });
         }
-        if (_user.IsManager || _user.IsAdmin)
+        if (isManager || isAdmin)
         {
-            var names = await _db.Users.Select(u => new { u.Id, u.FullName }).ToDictionaryAsync(u => u.Id, u => u.FullName);
-            vm.TeamPipeline = oppRows.Where(o => o.Stage != OpportunityStage.Won && o.Stage != OpportunityStage.Lost)
+            // Owner names only for users inside the caller's scope.
+            var names = (await _scope.GetVisibleUsersAsync()).ToDictionary(u => u.Id, u => u.Name);
+            vm.TeamPipeline = oppRows.Where(o => o.Stage != OpportunityStage.Won && o.Stage != OpportunityStage.Lost && names.ContainsKey(o.AssignedTo))
                 .GroupBy(o => o.AssignedTo)
                 .Select(g => new OwnerPipelineRow
                 {

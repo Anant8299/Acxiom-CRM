@@ -4,35 +4,38 @@
     var q = Model.Query;
     var returnUrl = Context.Request.Path + Context.Request.QueryString;
 }
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h2 class="h4 mb-0">Users @if (!Model.CanManage) { <small class="text-muted fs-6">(my team, read-only)</small> }</h2>
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Users @if (!Model.CanManage) { <small class="text-muted fs-6">(my team, read-only)</small> }</h1>
+        <p class="page-subtitle">Accounts, roles, managers and sign-in status.</p>
+    </div>
     @if (Model.CanManage)
     {
         <a asp-action="Create" class="btn btn-primary"><i class="bi bi-person-plus me-1"></i>New User</a>
     }
 </div>
 
-<form method="get" class="card shadow-sm mb-3">
+<form method="get" class="card filter-card mb-4">
     <div class="card-body row g-2 align-items-end">
-        <div class="col-md-4">
+        <div class="col-12 col-md-6 col-lg-3">
             <label for="search" class="form-label small">Search</label>
-            <input id="search" name="search" value="@q.Search" class="form-control" placeholder="Name or email" />
+            <input id="search" name="search" value="@q.Search" class="form-control form-control-sm" placeholder="Name or email" />
         </div>
-        <div class="col-md-2">
+        <div class="col-6 col-md-3 col-lg-2">
             <label for="role" class="form-label small">Role</label>
-            <select id="role" name="role" class="form-select" asp-items="Roles.AllRoles.Select(r => new SelectListItem(r, r, r == q.Role))">
+            <select id="role" name="role" class="form-select form-select-sm" asp-items="Roles.AllRoles.Select(r => new SelectListItem(r, r, r == q.Role))">
                 <option value="">All</option>
             </select>
         </div>
-        <div class="col-md-2">
+        <div class="col-6 col-md-3 col-lg-2">
             <label for="status" class="form-label small">Status</label>
-            <select id="status" name="status" class="form-select" asp-items="UserStatuses.All.Select(s => new SelectListItem(s, s, s == q.Status))">
+            <select id="status" name="status" class="form-select form-select-sm" asp-items="UserStatuses.All.Select(s => new SelectListItem(s, s, s == q.Status))">
                 <option value="">All</option>
             </select>
         </div>
-        <div class="col-md-4 d-flex gap-2">
-            <button type="submit" class="btn btn-outline-primary"><i class="bi bi-funnel me-1"></i>Apply</button>
-            <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+        <div class="col-12 col-lg filter-actions">
+            <button type="submit" class="btn btn-sm btn-primary px-3"><i class="bi bi-funnel me-1"></i>Apply</button>
+            <a asp-action="Index" class="btn btn-sm btn-light px-3">Reset</a>
         </div>
     </div>
 </form>
@@ -48,29 +51,29 @@
                 <th><partial name="_SortHeader" model='new SortHeaderModel("manager", "Manager")' /></th>
                 <th><partial name="_SortHeader" model='new SortHeaderModel("status", "Status")' /></th>
                 <th><partial name="_SortHeader" model='new SortHeaderModel("created", "Created")' /></th>
-                <th class="text-end">Actions</th>
+                <th class="actions-col">Actions</th>
             </tr>
             </thead>
             <tbody>
             @if (!Model.Result.Items.Any())
             {
-                <tr><td colspan="7" class="text-center text-muted py-4">No records found.</td></tr>
+                <partial name="_EmptyRow" model="7" />
             }
             @foreach (var u in Model.Result.Items)
             {
                 var self = u.Id == Model.CurrentUserId;
                 <tr>
-                    <td><a asp-action="Details" asp-route-id="@u.Id">@u.FullName</a> @if (self) { <span class="badge bg-light text-dark border">You</span> }</td>
+                    <td><a asp-action="Details" asp-route-id="@u.Id">@u.FullName</a> @if (self) { <span class="badge rounded-pill bg-secondary-subtle text-secondary-emphasis">You</span> }</td>
                     <td>@u.Email</td>
                     <td>@u.Role</td>
                     <td>@(u.ManagerName ?? "-")</td>
                     <td><partial name="_StatusBadge" model="u.Status" /></td>
                     <td class="text-nowrap">@u.CreatedDate.ToString("dd MMM yyyy")</td>
-                    <td class="text-end text-nowrap">
-                        <a asp-action="Details" asp-route-id="@u.Id" class="btn btn-sm btn-outline-secondary" aria-label="View @u.FullName"><i class="bi bi-eye"></i></a>
+                    <td class="actions-cell"><div class="btn-group btn-group-sm" role="group" aria-label="Row actions">
+                        <a asp-action="Details" asp-route-id="@u.Id" class="btn btn-sm btn-outline-secondary" title="View" aria-label="View @u.FullName"><i class="bi bi-eye"></i></a>
                         @if (Model.CanManage)
                         {
-                            <a asp-action="Edit" asp-route-id="@u.Id" class="btn btn-sm btn-outline-primary" aria-label="Edit @u.FullName"><i class="bi bi-pencil"></i></a>
+                            <a asp-action="Edit" asp-route-id="@u.Id" class="btn btn-sm btn-outline-primary" title="Edit" aria-label="Edit @u.FullName"><i class="bi bi-pencil"></i></a>
                             @if (u.IsLocked)
                             {
                                 <form asp-action="Unlock" asp-route-id="@u.Id" method="post" class="d-inline" data-confirm="Unlock @u.FullName?">
@@ -97,7 +100,7 @@
                             }
                             <a asp-action="Details" asp-route-id="@u.Id" asp-fragment="reset" class="btn btn-sm btn-outline-secondary" aria-label="Reset password for @u.FullName" title="Reset password"><i class="bi bi-key"></i></a>
                         }
-                    </td>
+                    </div></td>
                 </tr>
             }
             </tbody>

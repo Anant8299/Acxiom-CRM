@@ -3,11 +3,14 @@
     ViewData["Title"] = "Dashboard";
     var inr = new System.Globalization.CultureInfo("en-IN");
     var range = Model.Filter.Range ?? "all";
-    string Btn(string r) => range == r ? "btn-primary" : "btn-outline-primary";
+    string Btn(string r) => range == r ? "btn-primary" : "btn-light";
 }
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-    <h2 class="h4 mb-0">Dashboard <span class="text-muted small">@Model.RangeLabel</span></h2>
-    <div class="d-flex flex-wrap gap-2 align-items-center">
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Dashboard</h1>
+        <p class="page-subtitle">Showing <strong>@Model.RangeLabel</strong> · only records you are allowed to see.</p>
+    </div>
+    <div class="page-actions">
         <div class="btn-group btn-group-sm" role="group" aria-label="Date filter">
             <a class="btn @Btn("today")" href="?range=today">Today</a>
             <a class="btn @Btn("week")" href="?range=week">This Week</a>
@@ -18,24 +21,25 @@
             <input type="hidden" name="range" value="custom" />
             <label for="from" class="visually-hidden">From</label>
             <input id="from" type="date" name="from" value="@Model.Filter.From?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
+            <span class="text-muted small">to</span>
             <label for="to" class="visually-hidden">To</label>
             <input id="to" type="date" name="to" value="@Model.Filter.To?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
-            <button type="submit" class="btn btn-sm @Btn("custom")">Apply</button>
+            <button type="submit" class="btn btn-sm @(range == "custom" ? "btn-primary" : "btn-outline-primary")">Apply</button>
         </form>
     </div>
 </div>
 
-<div class="row g-3 mb-3">
+<div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-3 mb-4">
     @foreach (var k in Model.Kpis.Concat(Model.ExtraKpis))
     {
-        <div class="col-6 col-xl-3">
-            <a href="@k.Url" class="text-decoration-none text-dark">
-                <div class="card shadow-sm kpi-card h-100">
-                    <div class="card-body d-flex align-items-center gap-3">
-                        <i class="bi @k.Icon kpi-icon text-@k.Color" aria-hidden="true"></i>
-                        <div>
-                            <div class="kpi-value">@k.Value</div>
-                            <div class="text-muted small">@k.Label</div>
+        <div class="col">
+            <a href="@k.Url" class="kpi-link">
+                <div class="card kpi-card h-100">
+                    <div class="card-body">
+                        <span class="kpi-icon tone-@k.Color" aria-hidden="true"><i class="bi @k.Icon"></i></span>
+                        <div class="min-w-0">
+                            <div class="kpi-value text-truncate">@k.Value</div>
+                            <div class="kpi-label">@k.Label</div>
                         </div>
                     </div>
                 </div>
@@ -44,48 +48,57 @@
     }
 </div>
 
-<div class="row g-3 mb-3">
+<div class="row g-3 mb-4">
     <div class="col-lg-4">
-        <div class="card shadow-sm h-100">
-            <div class="card-header bg-white"><h3 class="h6 mb-0">Lead Status</h3></div>
-            <div class="card-body"><canvas id="leadStatusChart" aria-label="Lead status chart" role="img"></canvas></div>
+        <div class="card h-100">
+            <div class="card-header"><h2>Lead Status</h2></div>
+            <div class="card-body"><div class="chart-box"><canvas id="leadStatusChart" aria-label="Lead status chart" role="img"></canvas></div></div>
         </div>
     </div>
     <div class="col-lg-4">
-        <div class="card shadow-sm h-100">
-            <div class="card-header bg-white"><h3 class="h6 mb-0">Opportunity Pipeline (amount by stage)</h3></div>
-            <div class="card-body"><canvas id="pipelineChart" aria-label="Opportunity pipeline chart" role="img"></canvas></div>
+        <div class="card h-100">
+            <div class="card-header">
+                <h2>Opportunity Pipeline</h2>
+                <a href="/Opportunities/Pipeline" class="btn btn-sm btn-light rounded-pill px-3">View all <i class="bi bi-arrow-right ms-1"></i></a>
+            </div>
+            <div class="card-body"><div class="chart-box"><canvas id="pipelineChart" aria-label="Opportunity pipeline chart" role="img"></canvas></div></div>
         </div>
     </div>
     <div class="col-lg-4">
-        <div class="card shadow-sm h-100">
-            <div class="card-header bg-white"><h3 class="h6 mb-0">Monthly Sales (won, last 6 months)</h3></div>
-            <div class="card-body"><canvas id="monthlySalesChart" aria-label="Monthly sales chart" role="img"></canvas></div>
+        <div class="card h-100">
+            <div class="card-header"><h2>Monthly Sales <span class="text-muted fw-normal small">· won, last 6 months</span></h2></div>
+            <div class="card-body"><div class="chart-box"><canvas id="monthlySalesChart" aria-label="Monthly sales chart" role="img"></canvas></div></div>
         </div>
     </div>
 </div>
 
-<div class="row g-3 mb-3">
-    @foreach (var (title, list, danger) in new[] { ("Upcoming Follow-Ups (next 7 days)", Model.Upcoming, false), ("Overdue Follow-Ups", Model.Overdue, true) })
+<div class="row g-3 mb-4">
+    @foreach (var (title, list, overdue) in new[] { ("Upcoming Follow-Ups", Model.Upcoming, false), ("Overdue Follow-Ups", Model.Overdue, true) })
     {
         <div class="col-lg-6">
-            <div class="card shadow-sm h-100">
-                <div class="card-header bg-white d-flex justify-content-between">
-                    <h3 class="h6 mb-0">@title</h3>
-                    <a href="/FollowUps?tab=@(danger ? "overdue" : "pending")" class="small">View all</a>
+            <div class="card h-100">
+                <div class="card-header">
+                    <h2>@title @if (!overdue) { <span class="text-muted fw-normal small">· next 7 days</span> }</h2>
+                    <a href="/FollowUps?tab=@(overdue ? "overdue" : "pending")" class="btn btn-sm btn-light rounded-pill px-3">View all <i class="bi bi-arrow-right ms-1"></i></a>
                 </div>
                 <div class="table-responsive">
-                    <table class="table table-sm align-middle mb-0">
-                        <thead class="table-light"><tr><th>Date</th><th>Subject</th><th>Related</th><th>Owner</th></tr></thead>
+                    <table class="table table-sm table-hover align-middle">
+                        <thead><tr><th>Date</th><th>Subject</th><th>Related</th><th>Owner</th></tr></thead>
                         <tbody>
-                        @if (!list.Any()) { <tr><td colspan="4" class="text-center text-muted">No records found.</td></tr> }
+                        @if (!list.Any())
+                        {
+                            <tr><td colspan="4" class="empty-state"><i class="bi @(overdue ? "bi-check2-circle" : "bi-calendar2-week")" aria-hidden="true"></i><div class="text">@(overdue ? "Nothing overdue. Nice work." : "No follow-ups in the next 7 days.")</div></td></tr>
+                        }
                         @foreach (var f in list)
                         {
-                            <tr class="@(danger ? "table-danger" : "")">
-                                <td class="text-nowrap">@f.FollowUpDate.ToString("dd MMM yyyy")</td>
-                                <td><a href="/FollowUps/Edit/@f.FollowUpId">@f.Subject</a> <small class="text-muted">@f.FollowUpType</small></td>
-                                <td>@(f.Customer?.CustomerName ?? f.Lead?.LeadName ?? "-")</td>
-                                <td>@f.AssignedUser?.FullName</td>
+                            <tr class="@(overdue ? "row-overdue" : "")">
+                                <td class="text-nowrap"><span class="@(overdue ? "overdue-date" : "")">@f.FollowUpDate.ToString("dd MMM yyyy")</span></td>
+                                <td>
+                                    <a href="/FollowUps/Edit/@f.FollowUpId">@f.Subject</a>
+                                    <span class="badge rounded-pill bg-secondary-subtle text-secondary-emphasis ms-1">@f.FollowUpType</span>
+                                </td>
+                                <td>@(f.Customer?.CustomerName ?? f.Lead?.LeadName ?? "–")</td>
+                                <td class="text-nowrap">@f.AssignedUser?.FullName</td>
                             </tr>
                         }
                         </tbody>
@@ -98,16 +111,24 @@
 
 @if (Model.TeamPipeline != null)
 {
-    <div class="card shadow-sm mb-3">
-        <div class="card-header bg-white"><h3 class="h6 mb-0">Team Pipeline by Owner (open opportunities)</h3></div>
+    <div class="card mb-4">
+        <div class="card-header">
+            <h2>Team Pipeline by Owner <span class="text-muted fw-normal small">· open opportunities</span></h2>
+            <a href="/Reports/Pipeline" class="btn btn-sm btn-light rounded-pill px-3">View all <i class="bi bi-arrow-right ms-1"></i></a>
+        </div>
         <div class="table-responsive">
-            <table class="table table-sm align-middle mb-0">
-                <thead class="table-light"><tr><th>Owner</th><th class="text-end">Open</th><th class="text-end">Open Amount</th><th class="text-end">Weighted</th></tr></thead>
+            <table class="table table-hover align-middle">
+                <thead><tr><th>Owner</th><th class="text-end">Open</th><th class="text-end">Open Amount</th><th class="text-end">Weighted</th></tr></thead>
                 <tbody>
-                @if (!Model.TeamPipeline.Any()) { <tr><td colspan="4" class="text-center text-muted">No records found.</td></tr> }
+                @if (!Model.TeamPipeline.Any()) { <partial name="_EmptyRow" model="4" /> }
                 @foreach (var r in Model.TeamPipeline)
                 {
-                    <tr><td>@r.OwnerName</td><td class="text-end">@r.OpenCount</td><td class="text-end">@r.OpenAmount.ToString("C0", inr)</td><td class="text-end">@r.WeightedAmount.ToString("C0", inr)</td></tr>
+                    <tr>
+                        <td class="fw-medium">@r.OwnerName</td>
+                        <td class="text-end">@r.OpenCount</td>
+                        <td class="text-end">@r.OpenAmount.ToString("C0", inr)</td>
+                        <td class="text-end">@r.WeightedAmount.ToString("C0", inr)</td>
+                    </tr>
                 }
                 </tbody>
             </table>
@@ -121,24 +142,34 @@
         (function () {
             const charts = @Json.Serialize(Model.Charts);
             const inr = v => '₹' + Number(v).toLocaleString('en-IN');
+            const short = v => v >= 1e7 ? '₹' + (v / 1e7).toFixed(1) + 'Cr' : v >= 1e5 ? '₹' + (v / 1e5).toFixed(1) + 'L' : v >= 1e3 ? '₹' + (v / 1e3).toFixed(0) + 'K' : '₹' + v;
+            const palette = ['#4f46e5', '#818cf8', '#06b6d4', '#10b981', '#f59e0b', '#ef4444'];
+            Chart.defaults.font.family = 'Inter, system-ui, sans-serif';
+            Chart.defaults.color = '#6b7280';
+            Chart.defaults.maintainAspectRatio = false;
+            const legend = { position: 'bottom', labels: { usePointStyle: true, pointStyle: 'circle', boxWidth: 8, padding: 14 } };
+            const barScales = {
+                x: { grid: { display: false }, border: { display: false } },
+                y: { beginAtZero: true, grid: { display: false }, border: { display: false }, ticks: { callback: short, maxTicksLimit: 5 } }
+            };
+
             new Chart(document.getElementById('leadStatusChart'), {
                 type: 'doughnut',
                 data: { labels: charts.leadStatus.labels, datasets: [{ data: charts.leadStatus.values,
-                    backgroundColor: ['#6c757d', '#0dcaf0', '#0d6efd', '#ffc107', '#198754', '#dc3545'] }] },
-                options: { plugins: { legend: { position: 'bottom' } } }
+                    backgroundColor: ['#c7d2fe', '#818cf8', '#4f46e5', '#f59e0b', '#10b981', '#ef4444'], borderWidth: 2, borderColor: '#fff' }] },
+                options: { cutout: '68%', plugins: { legend } }
             });
             new Chart(document.getElementById('pipelineChart'), {
                 type: 'bar',
                 data: { labels: charts.pipeline.labels, datasets: [{ label: 'Amount', data: charts.pipeline.values,
-                    backgroundColor: ['#6c757d', '#0dcaf0', '#ffc107', '#198754', '#dc3545'] }] },
-                options: { plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => inr(c.raw) } } },
-                    scales: { y: { beginAtZero: true, ticks: { callback: inr } } } }
+                    backgroundColor: ['#c7d2fe', '#a5b4fc', '#818cf8', '#4f46e5', '#ef4444'], borderRadius: 6, maxBarThickness: 36 }] },
+                options: { plugins: { legend, tooltip: { callbacks: { label: c => inr(c.raw) } } }, scales: barScales }
             });
             new Chart(document.getElementById('monthlySalesChart'), {
                 type: 'bar',
-                data: { labels: charts.monthlySales.labels, datasets: [{ label: 'Won amount', data: charts.monthlySales.values, backgroundColor: '#198754' }] },
-                options: { plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => inr(c.raw) } } },
-                    scales: { y: { beginAtZero: true, ticks: { callback: inr } } } }
+                data: { labels: charts.monthlySales.labels, datasets: [{ label: 'Won amount', data: charts.monthlySales.values,
+                    backgroundColor: palette[0], borderRadius: 6, maxBarThickness: 32 }] },
+                options: { plugins: { legend, tooltip: { callbacks: { label: c => inr(c.raw) } } }, scales: barScales }
             });
         })();
     </script>

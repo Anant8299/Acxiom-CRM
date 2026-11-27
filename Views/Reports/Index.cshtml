@@ -12,15 +12,21 @@
     if (User.IsInRole(Roles.Admin) || User.IsInRole(Roles.Manager)) cards.Add(("UserActivity", "User Activity Report", "bi-person-workspace", "Audit action counts per user."));
     if (User.IsInRole(Roles.Admin)) cards.Add(("Audit", "Audit Report", "bi-journal-text", "Full audit trail with filters."));
 }
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Reports</h1>
+        <p class="page-subtitle">Every report is limited to the records you are allowed to see.</p>
+    </div>
+</div>
 <partial name="_ReportNav" />
 <div class="row g-3">
     @foreach (var c in cards)
     {
         <div class="col-md-6 col-xl-4">
-            <a asp-action="@c.Action" class="text-decoration-none text-dark">
+            <a asp-action="@c.Action" class="kpi-link">
                 <div class="card shadow-sm h-100">
                     <div class="card-body">
-                        <h2 class="h6"><i class="bi @c.Icon text-primary me-1"></i>@c.Title</h2>
+                        <div class="d-flex align-items-center gap-3 mb-2"><span class="kpi-icon tone-primary"><i class="bi @c.Icon"></i></span><h2 class="h6 mb-0 fw-semibold">@c.Title</h2></div>
                         <p class="text-muted small mb-0">@c.Text</p>
                     </div>
                 </div>

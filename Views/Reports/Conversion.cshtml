@@ -3,8 +3,13 @@
     ViewData["Title"] = "Conversion Report";
     var inr = new System.Globalization.CultureInfo("en-IN");
 }
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Conversion Report</h1>
+        <p class="page-subtitle">Lead conversion and won vs lost opportunities.</p>
+    </div>
+</div>
 <partial name="_ReportNav" />
-<h2 class="h5 mb-3">Conversion Report</h2>
 <partial name="_DateFilter" model="Model.Filter" />
 
 <div class="row g-3 mb-3">
@@ -20,7 +25,7 @@
         <table class="table table-sm align-middle mb-0">
             <thead class="table-light"><tr><th>Owner</th><th class="text-end">Leads</th><th class="text-end">Converted</th><th class="text-end">Conversion %</th><th class="text-end">Won</th><th class="text-end">Lost</th><th class="text-end">Win %</th></tr></thead>
             <tbody>
-            @if (!Model.ByOwner.Any()) { <tr><td colspan="7" class="text-center text-muted">No records found.</td></tr> }
+            @if (!Model.ByOwner.Any()) { <partial name="_EmptyRow" model="7" /> }
             @foreach (var r in Model.ByOwner)
             {
                 <tr><td>@r.OwnerName</td><td class="text-end">@r.Leads</td><td class="text-end">@r.Converted</td><td class="text-end">@r.ConversionRate%</td><td class="text-end">@r.Won</td><td class="text-end">@r.Lost</td><td class="text-end">@r.WinRate%</td></tr>

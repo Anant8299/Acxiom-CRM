@@ -1,8 +1,8 @@
-@* Colored status badge. Model = any enum value or status string. *@
+@* Colored status pill using Bootstrap's subtle variants. Model = any enum value or status string. *@
 @model object
 @{
     var text = Model?.ToString() ?? "";
-    var color = Model switch
+    var tone = Model switch
     {
         LeadStatus.New => "secondary", LeadStatus.Contacted => "info", LeadStatus.Qualified => "primary",
         LeadStatus.Unqualified => "warning", LeadStatus.Converted => "success", LeadStatus.Lost => "danger",
@@ -15,9 +15,9 @@
         CustomerStatus.Active => "success", CustomerStatus.Inactive => "secondary",
         LeadPriority.High => "danger", LeadPriority.Medium => "warning", LeadPriority.Low => "secondary",
         "Active" => "success", "Inactive" => "secondary", "Locked" => "danger",
-        "Success" => "success", "Failure" => "danger",
+        "Success" => "success", "Failure" => "danger", "Overdue" => "danger",
+        "Admin" => "primary", "Manager" => "info", "SalesExecutive" => "secondary",
         _ => "secondary"
     };
-    var textClass = color is "warning" or "info" ? "text-dark" : "";
 }
-<span class="badge bg-@color @textClass">@text</span>
+<span class="badge rounded-pill bg-@tone-subtle text-@tone-emphasis border border-@tone-subtle">@text</span>

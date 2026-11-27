@@ -31,3 +31,11 @@ document.addEventListener('submit', function (e) {
     var msg = e.target.getAttribute('data-confirm');
     if (msg && !window.confirm(msg)) e.preventDefault();
 });
+
+// Tooltips for icon-only action buttons (title attribute).
+document.addEventListener('DOMContentLoaded', function () {
+    if (!window.bootstrap) return;
+    document.querySelectorAll('.actions-cell [title], [data-bs-toggle="tooltip"]').forEach(function (el) {
+        bootstrap.Tooltip.getOrCreateInstance(el, { trigger: 'hover focus' });
+    });
+});

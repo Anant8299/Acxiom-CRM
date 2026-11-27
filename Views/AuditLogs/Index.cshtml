@@ -3,54 +3,59 @@
     ViewData["Title"] = "Audit Log";
     var q = Model.Query;
 }
-<h2 class="h4 mb-3">Audit Log</h2>
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Audit Log</h1>
+        <p class="page-subtitle">Append-only record of every change and sign-in event.</p>
+    </div>
+</div>
 
-<form method="get" class="card shadow-sm mb-3">
+<form method="get" class="card filter-card mb-4">
     <div class="card-body row g-2 align-items-end">
-        <div class="col-md-3">
+        <div class="col-6 col-md-3 col-lg-2">
             <label for="userId" class="form-label small">User</label>
-            <select id="userId" name="userId" class="form-select" asp-items="Model.Users.Select(u => new SelectListItem(u.Name, u.Id, u.Id == q.UserId))">
+            <select id="userId" name="userId" class="form-select form-select-sm" asp-items="Model.Users.Select(u => new SelectListItem(u.Name, u.Id, u.Id == q.UserId))">
                 <option value="">All</option>
             </select>
         </div>
-        <div class="col-md-2">
+        <div class="col-6 col-md-3 col-lg-2">
             <label for="userName" class="form-label small">Username contains</label>
-            <input id="userName" name="userName" value="@q.UserName" class="form-control" />
+            <input id="userName" name="userName" value="@q.UserName" class="form-control form-control-sm" />
         </div>
-        <div class="col-md-2">
+        <div class="col-6 col-md-3 col-lg-2">
             <label for="entityName" class="form-label small">Module</label>
-            <select id="entityName" name="entityName" class="form-select" asp-items="AuditActions.Entities.Select(e => new SelectListItem(e, e, e == q.EntityName))">
+            <select id="entityName" name="entityName" class="form-select form-select-sm" asp-items="AuditActions.Entities.Select(e => new SelectListItem(e, e, e == q.EntityName))">
                 <option value="">All</option>
             </select>
         </div>
-        <div class="col-md-2">
+        <div class="col-6 col-md-3 col-lg-2">
             <label for="action" class="form-label small">Action</label>
-            <select id="action" name="action" class="form-select" asp-items="AuditActions.All.Select(a => new SelectListItem(a, a, a == q.Action))">
+            <select id="action" name="action" class="form-select form-select-sm" asp-items="AuditActions.All.Select(a => new SelectListItem(a, a, a == q.Action))">
                 <option value="">All</option>
             </select>
         </div>
-        <div class="col-md-1">
+        <div class="col-6 col-md-3 col-lg-2">
             <label for="result" class="form-label small">Result</label>
-            <select id="result" name="result" class="form-select" asp-items='new[] { "Success", "Failure" }.Select(r => new SelectListItem(r, r, r == q.Result))'>
+            <select id="result" name="result" class="form-select form-select-sm" asp-items='new[] { "Success", "Failure" }.Select(r => new SelectListItem(r, r, r == q.Result))'>
                 <option value="">All</option>
             </select>
         </div>
-        <div class="col-md-2">
+        <div class="col-6 col-md-3 col-lg-2">
             <label for="from" class="form-label small">From</label>
-            <input id="from" name="from" type="date" value="@q.From?.ToString("yyyy-MM-dd")" class="form-control" />
+            <input id="from" name="from" type="date" value="@q.From?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
         </div>
-        <div class="col-md-2">
+        <div class="col-6 col-md-3 col-lg-2">
             <label for="to" class="form-label small">To</label>
-            <input id="to" name="to" type="date" value="@q.To?.ToString("yyyy-MM-dd")" class="form-control" />
+            <input id="to" name="to" type="date" value="@q.To?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
         </div>
         @if (!string.IsNullOrEmpty(q.RecordId))
         {
             <input type="hidden" name="recordId" value="@q.RecordId" />
-            <div class="col-md-2 small text-muted">Record id: @q.RecordId</div>
+            <div class="col-6 col-md-3 col-lg-2">Record id: @q.RecordId</div>
         }
-        <div class="col-md-3 d-flex gap-2">
-            <button type="submit" class="btn btn-outline-primary"><i class="bi bi-funnel me-1"></i>Apply</button>
-            <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+        <div class="col-12 col-lg filter-actions">
+            <button type="submit" class="btn btn-sm btn-primary px-3"><i class="bi bi-funnel me-1"></i>Apply</button>
+            <a asp-action="Index" class="btn btn-sm btn-light px-3">Reset</a>
         </div>
     </div>
 </form>
@@ -73,7 +78,7 @@
             <tbody>
             @if (!Model.Result.Items.Any())
             {
-                <tr><td colspan="8" class="text-center text-muted py-4">No records found.</td></tr>
+                <partial name="_EmptyRow" model="8" />
             }
             @foreach (var a in Model.Result.Items)
             {

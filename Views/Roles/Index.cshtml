@@ -17,7 +17,12 @@
     };
     string Cls(string v) => v switch { "No" => "text-muted", "Full" or "All" => "fw-semibold text-success", _ => "" };
 }
-<h2 class="h4 mb-3">Roles</h2>
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Roles</h1>
+        <p class="page-subtitle">The three roles and what each one can access.</p>
+    </div>
+</div>
 
 <div class="row g-3 mb-4">
     @foreach (var r in Model)
