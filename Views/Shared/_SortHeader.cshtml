@@ -1,0 +1,14 @@
+@* Sortable column header. Model = SortHeaderModel(column key, label). Preserves the current query string. *@
+@model SortHeaderModel
+@{
+    var request = ViewContext.HttpContext.Request;
+    var currentSort = request.Query["sortBy"].ToString();
+    var currentDir = request.Query["sortDir"].ToString();
+    var isCurrent = string.Equals(currentSort, Model.Column, StringComparison.OrdinalIgnoreCase);
+    var nextDir = isCurrent && currentDir == "asc" ? "desc" : "asc";
+    var q = request.Query.Where(kv => kv.Key is not ("sortBy" or "sortDir" or "page"))
+        .SelectMany(kv => kv.Value.Select(v => $"{Uri.EscapeDataString(kv.Key)}={Uri.EscapeDataString(v ?? "")}"))
+        .Append($"sortBy={Model.Column}").Append($"sortDir={nextDir}");
+    var url = request.Path + "?" + string.Join("&", q);
+}
+<a href="@url" class="text-decoration-none text-dark">@Model.Label @if (isCurrent) { <span aria-hidden="true">@(currentDir == "desc" ? "▼" : "▲")</span> }</a>

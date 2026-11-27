@@ -1,31 +1,21 @@
-using System.Diagnostics;
-using Microsoft.AspNetCore.Mvc;
 using AcxiomCRM.Models;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Mvc;
 
 namespace AcxiomCRM.Controllers;
 
 public class HomeController : Controller
 {
-    private readonly ILogger<HomeController> _logger;
+    public IActionResult Index() => RedirectToAction("Index", "Dashboard");
 
-    public HomeController(ILogger<HomeController> logger)
-    {
-        _logger = logger;
-    }
-
-    public IActionResult Index()
-    {
-        return View();
-    }
-
-    public IActionResult Privacy()
-    {
-        return View();
-    }
-
+    [AllowAnonymous]
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {
-        return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+        var path = HttpContext.Features.Get<IExceptionHandlerPathFeature>()?.Path;
+        if (path != null && path.StartsWith("/api", StringComparison.OrdinalIgnoreCase))
+            return Problem(title: "An unexpected error occurred.", statusCode: 500);
+        return View(new ErrorViewModel { RequestId = System.Diagnostics.Activity.Current?.Id ?? HttpContext.TraceIdentifier });
     }
 }

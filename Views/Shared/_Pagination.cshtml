@@ -1,0 +1,31 @@
+@model PagerModel
+@{
+    var request = ViewContext.HttpContext.Request;
+    string PageUrl(int p)
+    {
+        var q = request.Query.Where(kv => !string.Equals(kv.Key, "page", StringComparison.OrdinalIgnoreCase))
+            .SelectMany(kv => kv.Value.Select(v => $"{Uri.EscapeDataString(kv.Key)}={Uri.EscapeDataString(v ?? "")}"))
+            .Append($"page={p}");
+        return request.Path + "?" + string.Join("&", q);
+    }
+    var from = Model.TotalCount == 0 ? 0 : (Model.Page - 1) * Model.PageSize + 1;
+    var to = Math.Min(Model.Page * Model.PageSize, Model.TotalCount);
+    var start = Math.Max(1, Model.Page - 2);
+    var end = Math.Min(Model.TotalPages, Model.Page + 2);
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center mt-3 gap-2">
+    <div class="text-muted small">Showing @from–@to of @Model.TotalCount</div>
+    @if (Model.TotalPages > 1)
+    {
+        <nav aria-label="Pagination">
+            <ul class="pagination pagination-sm mb-0">
+                <li class="page-item @(Model.Page <= 1 ? "disabled" : "")"><a class="page-link" href="@PageUrl(Model.Page - 1)" aria-label="Previous">&laquo;</a></li>
+                @for (var p = start; p <= end; p++)
+                {
+                    <li class="page-item @(p == Model.Page ? "active" : "")"><a class="page-link" href="@PageUrl(p)">@p</a></li>
+                }
+                <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")"><a class="page-link" href="@PageUrl(Model.Page + 1)" aria-label="Next">&raquo;</a></li>
+            </ul>
+        </nav>
+    }
+</div>

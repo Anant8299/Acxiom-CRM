@@ -1,0 +1,23 @@
+@* Colored status badge. Model = any enum value or status string. *@
+@model object
+@{
+    var text = Model?.ToString() ?? "";
+    var color = Model switch
+    {
+        LeadStatus.New => "secondary", LeadStatus.Contacted => "info", LeadStatus.Qualified => "primary",
+        LeadStatus.Unqualified => "warning", LeadStatus.Converted => "success", LeadStatus.Lost => "danger",
+        OpportunityStage.Qualification => "secondary", OpportunityStage.Proposal => "info",
+        OpportunityStage.Negotiation => "warning", OpportunityStage.Won => "success", OpportunityStage.Lost => "danger",
+        OpportunityStatus.Open => "primary", OpportunityStatus.Won => "success", OpportunityStatus.Lost => "danger",
+        FollowUpStatus.Planned => "primary", FollowUpStatus.Completed => "success",
+        FollowUpStatus.Missed => "danger", FollowUpStatus.Cancelled => "secondary",
+        ActivityStatus.Planned => "primary", ActivityStatus.Completed => "success", ActivityStatus.Cancelled => "secondary",
+        CustomerStatus.Active => "success", CustomerStatus.Inactive => "secondary",
+        LeadPriority.High => "danger", LeadPriority.Medium => "warning", LeadPriority.Low => "secondary",
+        "Active" => "success", "Inactive" => "secondary", "Locked" => "danger",
+        "Success" => "success", "Failure" => "danger",
+        _ => "secondary"
+    };
+    var textClass = color is "warning" or "info" ? "text-dark" : "";
+}
+<span class="badge bg-@color @textClass">@text</span>

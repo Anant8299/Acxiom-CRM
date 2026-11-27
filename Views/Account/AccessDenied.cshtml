@@ -1,0 +1,17 @@
+@{
+    ViewData["Title"] = "Access Denied";
+    Layout = "_AuthLayout";
+}
+<div class="text-center">
+    <i class="bi bi-shield-x text-danger display-4"></i>
+    <h2 class="h5 mt-2">Access Denied</h2>
+    <p class="text-muted">You do not have permission to view this page or record.</p>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <a asp-controller="Dashboard" asp-action="Index" class="btn btn-primary">Back to Dashboard</a>
+    }
+    else
+    {
+        <a asp-controller="Account" asp-action="Login" class="btn btn-primary">Sign in</a>
+    }
+</div>
